@@ -175,12 +175,16 @@
     function enter(pi) {
       const p = players[pi];
       ctx.pass(p.name, () => {
-        let val = '';
+        let val = '', sent = false;
         const num = h('span', '؟');
         const paint = () => { num.textContent = val === '' ? '؟' : fmt(Number(val)); };
         const press = (d) => { if (val.length < 7) { val = val === '0' ? d : val + d; Sound.play('tap'); paint(); } };
+        /* لما يخلص الوقت ينحسب اللي كتبه، ولو ما كتب شي يطلع من السؤال */
+        const submit = (v) => { if (sent) return; sent = true; if (tm) tm.stop(); guesses[pi] = v; Sound.play('pop'); pi + 1 < players.length ? enter(pi + 1) : reveal(); };
+        const secs = SH.paceSecs(cfg.pace, 20);
+        const tm = secs ? SH.timer(ctx, secs, { onEnd() { if (val === '') SH.toast(p.name + ' ما لحق يتوقّع'); submit(val === '' ? null : Number(val)); } }) : null;
         ctx.view(
-          h('div.turn', { style: { '--c': p.color } }, h('p.eyebrow', 'توقّع ' + p.name), h('p', q[0])),
+          h('div.turn', { style: { '--c': p.color } }, tm ? h('div', { style: { display: 'flex', justifyContent: 'center' } }, tm.el) : null, h('p.eyebrow', 'توقّع ' + p.name), h('p', q[0])),
           h('div.kp-screen', num, q[2] ? h('small', q[2]) : null),
           h('div.kp',
             ['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => h('button', { type: 'button', onclick() { press(d); } }, d)),
@@ -188,17 +192,17 @@
             h('button', { type: 'button', onclick() { press('0'); } }, '0'),
             h('button.go', { type: 'button', 'aria-label': 'اعتماد', onclick() {
               if (val === '') { SH.toast('اكتب رقم أول'); return; }
-              guesses[pi] = Number(val); Sound.play('pop');
-              pi + 1 < players.length ? enter(pi + 1) : reveal();
+              submit(Number(val));
             } }, '✓'))
         );
+        if (tm) tm.start();
       }, { kicker: 'توقّع سرّي، عطوا الجوال لـ', color: p.color, sub: 'لا تخلّي أحد يشوف رقمك' });
     }
 
     function reveal() {
       const ans = q[1];
-      const rows = players.map((p, i) => ({ p, g: guesses[i], d: Math.abs(guesses[i] - ans) })).sort((a, b) => a.d - b.d);
-      const best = rows[0].d;
+      const rows = players.map((p, i) => ({ p, g: guesses[i], d: Math.abs(guesses[i] - ans) })).filter((r) => r.g != null).sort((a, b) => a.d - b.d);
+      const best = rows.length ? rows[0].d : -1;
       const second = rows.find((r) => r.d > best);
       rows.forEach((r) => {
         r.gain = r.d === best ? 3 + (r.d === 0 ? 2 : 0) : players.length >= 3 && second && r.d === second.d ? 1 : 0;
@@ -240,7 +244,7 @@
     start(ctx) {
       ctx.intro({
         setup: 'players', min: 2, max: 8, setupLabel: 'اللاعبين أو الفرق (2 إلى 8)',
-        options: [{ key: 'n', label: 'كم سؤال؟', choices: [[5, '5'], [7, '7'], [10, '10']], def: 7 }],
+        options: [{ key: 'n', label: 'كم سؤال؟', choices: [[5, '5'], [7, '7'], [10, '10']], def: 7 }, SH.paceOpt],
         onStart: (cfg) => guess(ctx, cfg),
       });
     },

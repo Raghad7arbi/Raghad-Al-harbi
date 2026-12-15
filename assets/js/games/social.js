@@ -6,7 +6,8 @@
   /* ---------- لو خيّروك ---------- */
   const DUO = [['#2F74E8', '#1C52B4', '#fff'], ['#F58A1F', '#C4620A', '#2A1505'], ['#0C8058', '#075A3D', '#fff'], ['#CF2F38', '#9C1A26', '#fff'], ['#6C4CE6', '#4A2FB8', '#fff'], ['#FFC83D', '#D29A0C', '#33230A']];
 
-  function wyr(ctx) {
+  function wyr(ctx, cfg) {
+    const defend = SH.paceSecs(cfg.pace, 30);
     const deck = SH.deck('wyr', SH.WYR);
     let n = 0;
     (function show() {
@@ -37,11 +38,14 @@
           s.b.style.setProperty('--pct', String(pct));
           s.tray.replaceChildren(h('span.pct', Math.round(pct * 100) + '%'));
         });
-        const min = Math.min(votes[0], votes[1]);
+        const min = Math.min(votes[0], votes[1]), talk = votes[0] === votes[1] || min > 0;
         const verdict = votes[0] === votes[1] ? 'تعادل! الجلسة منقسمة نصّين 🔥 كل فريق يقنع الثاني.'
           : min === 0 ? 'إجماع! ما فيه نقاش 😄'
-            : `الأقلية (${min}) تدافع عن رأيها! عندكم 30 ثانية تقنعون الباقين ⏱️`;
-        footer.replaceChildren(h('div.note', verdict), h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() { Sound.play('pop'); show(); } }, 'السؤال التالي'));
+            : `الأقلية (${min}) تدافع عن رأيها${defend ? ` في ${defend} ثانية ⏱️` : '!'}`;
+        /* عدّاد وقت الدفاع (لو اختاروا وقت في الإعدادات) */
+        const tm = talk && defend ? SH.timer(ctx, defend, { onEnd() { SH.toast('خلص وقت الدفاع! ⏱️'); } }).start() : null;
+        footer.replaceChildren(h('div.note', verdict), tm ? h('div.center', { style: { display: 'grid', justifyItems: 'center' } }, tm.el) : null,
+          h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() { if (tm) tm.stop(); Sound.play('pop'); show(); } }, 'السؤال التالي'));
       }
 
       footer.append(h('div.row', undo, revealBtn));
@@ -60,9 +64,9 @@
     how: [
       'يطلع لكم خيارين. كل واحد يضغط على اللي يختاره، ومرّروا الجوال.',
       'اكشفوا النتيجة وشوفوا الجلسة مع مين.',
-      'الأقلية تدافع عن اختيارها في 30 ثانية. ومنها تبدأ السوالف!',
+      'الأقلية تدافع عن اختيارها والعدّاد شغّال. ومنها تبدأ السوالف!',
     ],
-    start(ctx) { ctx.intro({ startLabel: 'يلا نختار', onStart: () => wyr(ctx) }); },
+    start(ctx) { ctx.intro({ startLabel: 'يلا نختار', options: [SH.paceOpt], onStart: (cfg) => wyr(ctx, cfg) }); },
   });
 
   /* ---------- مين فينا؟ ---------- */
@@ -76,12 +80,20 @@
     function ask() {
       const text = own.length && i % 2 === 0 ? own.pop() : deck.next();
       const card = () => h('div.prompt', h('span.tag', 'مين فينا أكثر واحد…'), text + '؟');
+      const secs = SH.paceSecs(cfg.pace, 10);
+      let went = false;
+      /* لما يخلص وقت التفكير يبدأ العدّ لحاله */
+      const tm = secs ? SH.timer(ctx, secs, { onEnd() { point(); } }) : null;
       ctx.view(
-        h('div.hud', h('span.pill', `سؤال ${i + 1} من ${cfg.n}`)),
+        h('div.hud', h('span.pill', `سؤال ${i + 1} من ${cfg.n}`), tm ? tm.el : null),
         card(),
-        h('p.muted.center', 'فكّروا بدون ما تتكلمون. مع العدّ، الكل يأشّر على شخص واحد!'),
+        h('p.muted.center', tm ? 'فكّروا بدون ما تتكلمون. لما يخلص الوقت نعدّ، والكل يأشّر على شخص واحد!' : 'فكّروا بدون ما تتكلمون. مع العدّ، الكل يأشّر على شخص واحد!'),
         h('div.spacer'),
-        h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() {
+        h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick: point }, 'جاهزين؟ عدّوا وأشّروا 👉')
+      );
+      if (tm) tm.start();
+      function point() {
+          if (went) return; went = true; if (tm) tm.stop();
           SH.countdown(ctx, ['3', '2', '1', '👉'], () => {
             buzz(60);
             ctx.view(
@@ -91,8 +103,7 @@
               h('button.btn.btn-ghost', { type: 'button', onclick() { Sound.play('tap'); next(); } }, 'تعادل، ولا أحد')
             );
           });
-        } }, 'جاهزين؟ عدّوا وأشّروا 👉')
-      );
+      }
     }
     function next() {
       i++;
@@ -118,7 +129,7 @@
     start(ctx) {
       ctx.intro({
         setup: 'players', min: 3, max: 12,
-        options: [{ key: 'n', label: 'كم سؤال؟', choices: [[8, '8'], [12, '12'], [16, '16']], def: 12 }],
+        options: [{ key: 'n', label: 'كم سؤال؟', choices: [[8, '8'], [12, '12'], [16, '16']], def: 12 }, SH.paceOpt],
         onStart: (cfg) => whois(ctx, cfg),
       });
     },
@@ -183,12 +194,16 @@
       };
       const swap = h('button.btn', { type: 'button', onclick() { if (swapped) return; swapped = true; swap.disabled = true; Sound.play('flip'); draw(); } }, '🔄 بدّلها (مرة وحدة)');
       draw();
+      const secs = SH.paceSecs(cfg.pace, 30);
+      const tm = secs ? SH.timer(ctx, secs, { onEnd() { SH.toast('خلص الوقت! ☕ يصبّ القهوة للكل'); } }) : null;
       ctx.view(
         h('div.turn', { style: { '--c': p.color } }, h('p.eyebrow', 'الدور على'), h('div.who', p.name)),
+        tm ? h('div.center', { style: { display: 'grid', justifyItems: 'center' } }, tm.el) : null,
         slot,
         h('p.muted.center.small', 'اللي ما يجاوب أو ما ينفّذ: يصبّ القهوة للكل 😄'),
-        h('div.row', swap, h('button.btn.btn-primary', { type: 'button', onclick() { Sound.play('pop'); arena(idx); } }, 'تم ✅ الدور الجاي'))
+        h('div.row', swap, h('button.btn.btn-primary', { type: 'button', onclick() { if (tm) tm.stop(); Sound.play('pop'); arena(idx); } }, 'تم ✅ الدور الجاي'))
       );
+      if (tm) tm.start();
     }
 
     arena(-1);
@@ -203,6 +218,6 @@
       'يختار «صراحة» ويجاوب بصدق، أو «تحدّي» وينفّذه قدام الكل.',
       'اللي يرفض يصبّ القهوة للجلسة كلها. كل الأسئلة نظيفة ومناسبة للعائلة.',
     ],
-    start(ctx) { ctx.intro({ setup: 'players', min: 2, max: 10, onStart: (cfg) => dallah(ctx, cfg) }); },
+    start(ctx) { ctx.intro({ setup: 'players', min: 2, max: 10, options: [SH.paceOpt], onStart: (cfg) => dallah(ctx, cfg) }); },
   });
 })();

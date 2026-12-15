@@ -502,7 +502,7 @@
     };
     return [hero, strip, people, teamCtl,
       h('div', { style: { display: 'grid', gap: '8px' } }, h('p.label', { style: { margin: '0' } }, 'فقرات ' + Noun), h('div.hf-acts', acts.map(row))),
-      starsBox, book,
+      starsBox, book, R.paceCtl(),
       h('details.more', h('summary', 'ألعاب شبّة الثانية'), R.gameTiles(rest)),
       h('button.btn.btn-sm.btn-ghost', { id: 'hf-edit', type: 'button', style: { alignSelf: 'center' }, onclick() { Sound.play('tap'); edit(R); } }, `✏️ عدّلوا ${Noun} (الصور والأسئلة)`),
     ];

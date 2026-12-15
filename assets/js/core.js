@@ -245,6 +245,11 @@
     return api;
   }
 
+  /* سرعة اللعب: «بدون وقت» أو «عادي» أو «سريع». paceSecs ترجّع الثواني (0 يعني بدون عدّاد) */
+  const PACE = { off: 0, normal: 1, fast: 0.6 };
+  const paceSecs = (pace, base) => { const k = PACE[pace] == null ? 1 : PACE[pace]; return k ? Math.max(5, Math.round((base * k) / 5) * 5) : 0; };
+  const paceOpt = { key: 'pace', label: '⏱ الوقت', choices: [['off', 'بدون وقت'], ['normal', 'عادي'], ['fast', 'سريع ⚡']], def: 'normal' };
+
   function scorebar(list, active) {
     return h('div.scores', list.map((t, i) => h('div.score' + (i === active ? '.on' : '') + (t.out ? '.out' : ''), { style: { '--c': t.color } }, h('i'), h('span', t.name), h('b', String(t.score)))));
   }
@@ -590,5 +595,5 @@
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   };
 
-  Object.assign(SH, { dayNight, isDay, mine, h, rnd, pick, shuffle, clamp, Store, deck, Sound, buzz, confetti, toast, modal, confirm: confirmBox, seg, timer, scorebar, countdown, PALETTE, add(g) { SH.games.push(g); } });
+  Object.assign(SH, { paceSecs, paceOpt, dayNight, isDay, mine, h, rnd, pick, shuffle, clamp, Store, deck, Sound, buzz, confetti, toast, modal, confirm: confirmBox, seg, timer, scorebar, countdown, PALETTE, add(g) { SH.games.push(g); } });
 })();

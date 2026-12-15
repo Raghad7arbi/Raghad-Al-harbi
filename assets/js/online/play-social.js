@@ -103,7 +103,7 @@
         const qs = def.make(R);
         if (!qs.length) { SH.toast('ما فيه أسئلة كفاية لهالفقرة'); return; }
         await R.keep({ qs });
-        await R.put({ game: def.id, step: 'ask', who: ids, i: 0, total: qs.length, q: pub(qs[0]), got: 0 });
+        await R.put(Object.assign({ game: def.id, step: 'ask', who: ids, i: 0, total: qs.length, q: pub(qs[0]), got: 0 }, R.timed(20)));
       },
       async reveal(R) {
         const s = R.state, got = R.got(), ans = R.priv.qs[s.i].a;
@@ -118,13 +118,13 @@
       async next(R) {
         const s = R.state, i = s.i + 1, qs = R.priv.qs;
         if (i >= s.total) return R.put({ game: def.id, step: 'end', who: s.who, scores: s.scores || null });
-        await R.put({ game: def.id, step: 'ask', who: s.who, i, total: s.total, q: pub(qs[i]), got: 0, scores: s.scores || null });
+        await R.put(Object.assign({ game: def.id, step: 'ask', who: s.who, i, total: s.total, q: pub(qs[i]), got: 0, scores: s.scores || null }, R.timed(20)));
       },
-      auto: { ask(R) { if (!R.priv) return; if (R.allIn()) R.act(() => g.reveal(R)); else R.syncGot(); } },
+      auto: { ask(R) { if (!R.priv) return; if (R.allIn() || (R.state.ends && R.now() >= R.state.ends)) R.act(() => g.reveal(R)); else R.syncGot(); } },
       view(R) {
         const s = R.state, ui = R.ui, q = s.q || {};
         if (s.step === 'ask') {
-          const head = [h('div.hud', h('span.pill', `سؤال ${s.i + 1} من ${s.total}`)), photo(R, q), h('div.prompt', { style: { minHeight: '0' } }, q.u ? h('span.tag', 'الجواب بوحدة: ' + q.u) : null, q.t)];
+          const head = [h('div.hud', h('span.pill', `سؤال ${s.i + 1} من ${s.total}`), s.ends ? R.clock(s.ends) : null), s.ends ? R.bar(s.ends, s.dur) : null, photo(R, q), h('div.prompt', { style: { minHeight: '0' } }, q.u ? h('span.tag', 'الجواب بوحدة: ' + q.u) : null, q.t)];
           if (!s.who.includes(R.me)) return head.concat([h('p.muted.center', def.specHint ? def.specHint(R) : 'تتفرّجون هالجولة.'), R.waiting('جاوبوا')]);
           if (ui.sent != null) return head.concat([h('div.pass', h('p.eyebrow', 'توقّعك'), h('div.huge', { style: { direction: 'ltr' } }, fmt(ui.sent)), R.waiting('ننتظر الباقين')), R.hostBtn('اكشف الحين', () => g.reveal(R), '.btn-ghost')]);
           const num = h('span', ui.val ? fmt(Number(ui.val)) : '؟');
@@ -170,7 +170,7 @@
       for (let i = 0; texts.length < 8; i++) texts.push(own.length && i % 2 === 0 ? own.pop() : pool.pop());
       /* سوالف الحفلة مكتوبة كجملة كاملة بعد «مين فينا»، والباقي بعد «أكثر واحد» */
       await R.keep({ texts, themed: themed.length });
-      await R.put({ game: 'whois', step: 'ask', who: ids, i: 0, total: texts.length, text: texts[0], full: themed.length > 0, got: 0 });
+      await R.put(Object.assign({ game: 'whois', step: 'ask', who: ids, i: 0, total: texts.length, text: texts[0], full: themed.length > 0, got: 0 }, R.timed(10)));
     },
     async reveal(R) {
       const s = R.state, counts = tally(R.got()), top = tops(counts);
@@ -181,13 +181,13 @@
     async next(R) {
       const s = R.state, i = s.i + 1, keep = { who: s.who, scores: s.scores || null, titles: s.titles || null };
       if (i >= s.total) return R.put(Object.assign({ game: 'whois', step: 'end' }, keep));
-      await R.put(Object.assign({ game: 'whois', step: 'ask', i, total: s.total, text: R.priv.texts[i], full: i < (R.priv.themed || 0), got: 0 }, keep));
+      await R.put(Object.assign({ game: 'whois', step: 'ask', i, total: s.total, text: R.priv.texts[i], full: i < (R.priv.themed || 0), got: 0 }, keep, R.timed(10)));
     },
-    auto: { ask(R) { if (R.allIn()) R.act(() => whois.reveal(R)); else R.syncGot(); } },
+    auto: { ask(R) { if (R.allIn() || (R.state.ends && R.now() >= R.state.ends)) R.act(() => whois.reveal(R)); else R.syncGot(); } },
     view(R) {
       const s = R.state, ui = R.ui, name = R.nameOf;
       const card = h('div.prompt', { style: { minHeight: '0' } }, h('span.tag', s.full ? 'مين فينا…' : 'مين فينا أكثر واحد…'), (s.text || '') + '؟');
-      const hud = h('div.hud', h('span.pill', `سؤال ${s.i + 1} من ${s.total}`));
+      const hud = [h('div.hud', h('span.pill', `سؤال ${s.i + 1} من ${s.total}`), s.step === 'ask' && s.ends ? R.clock(s.ends) : null), s.step === 'ask' && s.ends ? R.bar(s.ends, s.dur) : null];
       if (s.step === 'ask') {
         return ui.sent
           ? [hud, card, h('div.pass', h('div.big', 'اخترت ' + name(ui.sent)), R.waiting('ننتظر الباقين')), R.hostBtn('اكشف الحين', () => whois.reveal(R), '.btn-ghost')]
@@ -217,7 +217,11 @@
       await R.keep({ pairs });
       await R.put({ game: 'wyr', step: 'ask', who: ids, i: 0, a: pairs[0][0], b: pairs[0][1], got: 0 });
     },
-    reveal: (R) => R.step({ step: 'reveal', picks: R.got(), got: 0 }),
+    reveal(R) {
+      const picks = R.got(), n = [0, 1].map((k) => Object.keys(picks).filter((id) => picks[id] === k).length);
+      const talk = n[0] + n[1] > 0 && (n[0] === n[1] || Math.min(n[0], n[1]) > 0);
+      return R.step(Object.assign({ step: 'reveal', picks, got: 0 }, talk ? R.timed(30) : { ends: null, dur: null }));
+    },
     async next(R) {
       const s = R.state, pairs = R.priv.pairs, i = (s.i + 1) % pairs.length;
       await R.put({ game: 'wyr', step: 'ask', who: s.who, i, a: pairs[i][0], b: pairs[i][1], got: 0 });
@@ -235,8 +239,8 @@
       const box = h('div.wyr' + (s.step === 'reveal' ? '.done' : ''), side(0, s.a, ['#2F74E8', '#1C52B4', '#fff']), h('span.wyr-or', 'ولا'), side(1, s.b, ['#F58A1F', '#C4620A', '#2A1505']));
       if (s.step === 'ask') return [h('div.center.big', 'لو خيّروك…'), box, ui.sent != null ? R.waiting('ننتظر الباقين') : h('p.muted.center', 'اختاروا بالسر'), ui.sent != null ? R.hostBtn('اكشف الحين', () => wyr.reveal(R), '.btn-ghost') : null];
       const n = [0, 1].map((k) => Object.keys(picks).filter((id) => picks[id] === k).length), min = Math.min(n[0], n[1]);
-      const verdict = n[0] === n[1] ? 'تعادل! الجلسة منقسمة نصّين 🔥' : min === 0 ? 'إجماع! ما فيه نقاش 😄' : `الأقلية (${min}) تدافع عن رأيها! عندها 30 ثانية ⏱️`;
-      return [h('div.center.big', 'لو خيّروك…'), box, h('div.note', verdict), R.hostBtn('السؤال التالي', () => wyr.next(R))];
+      const verdict = n[0] === n[1] ? 'تعادل! الجلسة منقسمة نصّين 🔥' : min === 0 ? 'إجماع! ما فيه نقاش 😄' : `الأقلية (${min}) تدافع عن رأيها!${s.ends ? ' ⏱️' : ''}`;
+      return [h('div.center.big', 'لو خيّروك…'), box, h('div.note', verdict), s.ends ? h('div.center', R.clock(s.ends)) : null, R.hostBtn('السؤال التالي', () => wyr.next(R))];
     },
   };
   SH.onlineGame(wyr);
@@ -249,7 +253,7 @@
     async start(R) {
       const ids = R.hereIds();
       if (ids.length < 3) { SH.toast('«حقيقتين وكذبة» تحتاج 3 لاعبين على الأقل'); return; }
-      await R.put({ game: 'lie', step: 'write', who: ids, got: 0 });
+      await R.put(Object.assign({ game: 'lie', step: 'write', who: ids, got: 0 }, R.timed(120)));
     },
     async collect(R) {
       const got = R.got(), sets = {};
@@ -263,7 +267,7 @@
       const set = priv.sets[base.order[i]];
       const items = shuffle([{ x: set.t[0] }, { x: set.t[1] }, { x: set.l, lie: true }]);
       await R.keep({ sets: priv.sets, order: priv.order, k: items.findIndex((it) => it.lie) });
-      await R.put({ game: 'lie', step: 'guess', who: base.who, order: base.order, i, subject: base.order[i], items: items.map((it) => it.x), scores: base.scores || null, got: 0 });
+      await R.put(Object.assign({ game: 'lie', step: 'guess', who: base.who, order: base.order, i, subject: base.order[i], items: items.map((it) => it.x), scores: base.scores || null, got: 0 }, R.timed(20)));
     },
     async reveal(R) {
       const s = R.state, got = R.got(), k = R.priv.k, picks = {}, scores = Object.assign({}, s.scores || {});
@@ -278,8 +282,9 @@
       await lie.round(R, { who: s.who, order: s.order, scores: s.scores }, i, R.priv);
     },
     auto: {
-      write(R) { if (R.allIn()) R.act(() => lie.collect(R)); else R.syncGot(); },
-      guess(R) { if (!R.priv) return; if (R.allIn(R.state.who.filter((id) => id !== R.state.subject))) R.act(() => lie.reveal(R)); else R.syncGot(); },
+      /* لو خلص وقت الكتابة نبدأ باللي كتبوا (لازم اثنين على الأقل) */
+      write(R) { const up = R.state.ends && R.now() >= R.state.ends && Object.keys(R.got()).length >= 2; if (R.allIn() || up) R.act(() => lie.collect(R)); else R.syncGot(); },
+      guess(R) { if (!R.priv) return; if (R.allIn(R.state.who.filter((id) => id !== R.state.subject)) || (R.state.ends && R.now() >= R.state.ends)) R.act(() => lie.reveal(R)); else R.syncGot(); },
     },
     view(R) {
       const s = R.state, ui = R.ui, mem = R.mem, me = R.me;
@@ -289,7 +294,7 @@
         ui.freeze = true;   /* لا نعيد رسم الشاشة والواحد يكتب */
         mem.lie = mem.lie || ['', '', ''];
         const inp = (i, label, ph) => h('label.field', h('span.label', label), h('input.inp', { id: 'lie-' + i, type: 'text', maxLength: 70, autocomplete: 'off', placeholder: ph, value: mem.lie[i], oninput(e) { mem.lie[i] = e.target.value; } }));
-        return [h('div.center', h('div.big', 'حقيقتين وكذبة'), h('p.muted', 'اكتب عن نفسك حقيقتين وكذبة وحدة، والباقين بيحاولون يكشفون الكذبة.')),
+        return [h('div.center', h('div.big', 'حقيقتين وكذبة'), h('p.muted', 'اكتب عن نفسك حقيقتين وكذبة وحدة، والباقين بيحاولون يكشفون الكذبة.'), s.ends ? R.clock(s.ends) : null),
           h('div.card', inp(0, '✅ حقيقة', 'مثل: زرت 12 دولة'), inp(1, '✅ حقيقة ثانية', 'مثل: أخاف من القطط'), inp(2, '🤥 الكذبة', 'مثل: فزت ببطولة سباحة')),
           h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() {
             const v = mem.lie.map((x) => x.trim().replace(/\s+/g, ' '));
@@ -302,7 +307,7 @@
       if (s.step === 'guess' || s.step === 'reveal') {
         const done = s.step === 'reveal', mine = s.subject === me, voters = s.who.filter((id) => id !== s.subject && R.isOn(id));
         const my = done ? (s.picks || {})[me] : ui.sent;
-        const head = [h('div.hud', h('span.pill', `${s.i + 1} من ${s.order.length}`)),
+        const head = [h('div.hud', h('span.pill', `${s.i + 1} من ${s.order.length}`), !done && s.ends ? R.clock(s.ends) : null), !done && s.ends ? R.bar(s.ends, s.dur) : null,
           h('div.turn', { style: { '--c': R.colorOf(s.subject) } }, h('p.eyebrow', done ? 'الكذبة كانت' : 'وين الكذبة؟'), h('div.who', R.nameOf(s.subject)))];
         const opts = h('div.opts' + (done || mine || my != null ? '.locked' : ''), s.items.map((txt, k) => {
           let cls = '';

@@ -185,7 +185,7 @@
     async card(R, kind) {
       const s = R.state, p = R.priv, truth = kind !== 'dare';
       const listed = truth ? p.t : p.d, idx = truth ? s.ti : s.di;
-      await R.step({ step: 'card', kind: truth ? 'truth' : 'dare', text: listed[idx % listed.length], ti: s.ti + (truth ? 1 : 0), di: s.di + (truth ? 0 : 1), got: 0 });
+      await R.step(Object.assign({ step: 'card', kind: truth ? 'truth' : 'dare', text: listed[idx % listed.length], ti: s.ti + (truth ? 1 : 0), di: s.di + (truth ? 0 : 1), got: 0 }, R.timed(30)));
     },
     again: (R) => dallah.spin(R, R.state, R.state.target),
     auto: {
@@ -214,6 +214,7 @@
           h('div.spacer'), mine ? null : R.hostBtn('ندوّر مرة ثانية', () => dallah.again(R), '.btn-ghost')];
       }
       return [h('div.turn', { style: { '--c': R.colorOf(s.target) } }, h('p.eyebrow', 'الدور على'), h('div.who', name)),
+        s.ends ? h('div.center', R.clock(s.ends)) : null,
         h('div.prompt.grow', h('span.tag', s.kind === 'truth' ? '🗣️ صراحة' : '🎯 تحدّي'), s.text),
         h('p.muted.center.small', 'اللي ما يجاوب أو ما ينفّذ: يصبّ القهوة للكل 😄'),
         mine ? h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', disabled: ui.sent != null, onclick() { R.send('done'); } }, 'تم ✅ دوّروا الدلّة')

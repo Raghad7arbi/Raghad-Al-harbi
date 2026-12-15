@@ -185,7 +185,10 @@
     const R = {
       net, me, code, mem,
       get state() { return state; }, get ui() { return ui; }, get secret() { return secret; }, get priv() { return (secret && secret.h) || null; }, get players() { return players; },
-      get meta() { return meta; }, get party() { return party; }, get stars() { return (meta && meta.stars) || {}; },
+      get meta() { return meta; }, get party() { return party; },
+      /* وقت الألعاب للغرفة كلها: المستضيف يختاره من الغرفة، و secs(base) ترجّع الثواني أو 0 بدون عدّاد */
+      get pace() { return (meta && meta.pace) || 'normal'; }, secs: (s) => SH.paceSecs(R.pace, s),
+      timed: (s) => { const t = SH.paceSecs(R.pace, s); return t ? { ends: net.now() + t * 1000, dur: t * 1000 } : { ends: null, dur: null }; }, get stars() { return (meta && meta.stars) || {}; },
       get photos() { return photos; }, get pp() { return (secret && secret.p) || null; },
       vault: { get: (p) => net.get(`${base}/vault/${p}`), set: (p, v) => net.set(`${base}/vault/${p}`, v) },
       setParty: (obj) => net.update(base + '/meta/party', obj), setPriv: (p) => net.update(`${base}/secret/${me}`, { p }),
@@ -226,13 +229,17 @@
     const starBoard = () => { const st = R.stars, ids = Object.keys(st).filter((id) => players[id]); return ids.length ? board(st, null, ids) : null; };
     const gameTiles = (games) => { const n = here().length; return h('div.tiles', games.map((g) => h('button.pickt', { type: 'button', disabled: n < g.min, title: g.desc, onclick() { Sound.play('pop'); act(() => g.start(R)); } },
       h('span.e', g.emoji), label(g), h('small', n < g.min ? `تحتاج ${g.min} لاعبين` : g.desc)))); };
-    R.starBoard = starBoard; R.gameTiles = gameTiles;
+    const paceCtl = () => (isHost() ? h('div.card', h('div.field', h('span.label', '⏱ وقت الألعاب'),
+      SH.seg(SH.paceOpt.choices, R.pace, (v) => { net.update(base + '/meta', { pace: v }); }),
+      h('p.muted.small', 'يطبّق على: مين فينا؟، لو خيّروك، كم تتوقع؟، دوّر الدلّة، وحقيقتين وكذبة.'))) : null);
+    R.starBoard = starBoard; R.gameTiles = gameTiles; R.paceCtl = paceCtl;
     function lobbyView() {
       const n = here().length, stars = starBoard();
       return [
         h('div.center', h('p.eyebrow', 'رمز الغرفة'), h('div.room-code', code), h('button.btn.btn-sm.btn-ghost', { type: 'button', onclick: invite }, '📤 أرسلوا الدعوة')),
         h('div.card', h('h3', `الموجودين (${n})`), h('div.scores', list().map((p) => h('div.score' + (p.on === false ? '.out' : ''), { style: { '--c': PALETTE[p.c % PALETTE.length] } }, h('i'), h('span', p.name + (p.id === meta.host ? ' 👑' : '') + (p.id === me ? ' (أنت)' : '')))))),
         stars ? h('div', { style: { display: 'grid', gap: '8px' } }, h('p.label', { style: { margin: '0' } }, '⭐ نجوم الغرفة'), stars) : null,
+        paceCtl(),
         isHost()
           ? h('div', { style: { display: 'grid', gap: '10px' } }, h('p.label', { style: { margin: '0' } }, 'اختاروا اللعبة'), gameTiles(SH.onlineGames.filter(offered)))
           : h('p.muted.center', 'ننتظر المستضيف يختار اللعبة…'),
