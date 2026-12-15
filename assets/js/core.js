@@ -246,8 +246,9 @@
   }
 
   /* سرعة اللعب: «بدون وقت» أو «عادي» أو «سريع». paceSecs ترجّع الثواني (0 يعني بدون عدّاد) */
-  const PACE = { off: 0, normal: 1, fast: 0.6 };
-  const paceSecs = (pace, base) => { const k = PACE[pace] == null ? 1 : PACE[pace]; return k ? Math.max(5, Math.round((base * k) / 5) * 5) : 0; };
+  const PACE = { off: 0, normal: 1, fast: 0.4 };
+  /* الأوقات القصيرة بالثانية، والطويلة نقرّبها لأقرب 5 */
+  const paceSecs = (pace, base) => { const k = PACE[pace] == null ? 1 : PACE[pace], t = base * k; return k ? Math.max(5, t > 20 ? Math.round(t / 5) * 5 : Math.round(t)) : 0; };
   const paceOpt = { key: 'pace', label: '⏱ الوقت', choices: [['off', 'بدون وقت'], ['normal', 'عادي'], ['fast', 'سريع ⚡']], def: 'normal' };
 
   function scorebar(list, active) {
