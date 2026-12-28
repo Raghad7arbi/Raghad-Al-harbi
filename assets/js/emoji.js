@@ -8,9 +8,12 @@
 
   const set = {};
   const add = (dir, pairs) => pairs.split(' ').forEach((p) => { const [e, name] = p.split('='); set[e] = `assets/icons/${dir}/${name}.svg`; });
-  add('ui', '🔊=sound 🔇=mute 📤=share 🔁=again 🔄=again ✂=cut 🔥=fire 🥇=gold 🥈=silver 🥉=bronze ❤=heart 💬=chat 👆=finger 🎉=party ⏱=watch ⏰=watch ⭐=star 🌟=star 👑=crown 🏠=home 📱=phone');
-  add('ui', '🗺=map 🏰=fort ⚽=ball 🍚=kabsa 🕌=mosque 🚀=rocket 🌍=globe 📺=tv 📼=tape 🙂=easy 😄=easy 😎=cool 😂=lol 📍=pin 🏙=city 💼=bag 🧺=basket 📦=box 🎬=clapper 🌿=plant 👤=person 🍽=dish');
-  add('shabbah', '🏆=trophy 🎲=dice 🎭=charades 🕵=outsider 🧠=trivia 💣=bomb 🤐=taboo 👉=whois 🤔=wyr 📜=proverbs 🎯=guess 🫖=dallah 🧩=memory 🃏=memory ✍=letters');
+  add('ui', '🔊=sound 🔇=mute 📤=share 🔁=again 🔄=again 🔀=again ✂=cut 🔥=fire 🥇=gold 🥈=silver 🥉=bronze 🏅=gold ❤=heart 💗=heartp 💙=heartb 💬=chat 👆=finger 👈=finger 🎉=party');
+  add('ui', '⏱=watch ⏰=watch ⭐=star 🌟=star ✨=sparkle 👑=crown 🏠=home 📱=phone ⚡=bolt ✅=check ❌=cross 👏=clap 🙌=clap 🙏=pray 🤝=handshake ✋=hand 🙋=hand 👋=hand 👌=ok');
+  add('ui', '🗺=map 🏰=fort ⚽=ball 🍚=kabsa 🕌=mosque 🚀=rocket 🌍=globe 🌐=globe 📺=tv 📼=tape 📍=pin 🏙=city 💼=bag 🧺=basket 📦=box 🎬=clapper 🌿=plant 👤=person 👥=people 🧒=kid 🗣=talk 🍽=dish');
+  add('ui', '🙂=easy 😄=easy 😎=cool 😂=lol 😅=sweat 😬=grimace 😏=smirk 🤥=liar 😇=angel 🌀=spiral 💨=wind 💀=skull 💥=boom 🎰=slot 🐘=elephant');
+  add('ui', '🗳=ballot 🥁=drum 📚=books 🌙=moon ☀=sun 💡=bulb 🗑=bin 📥=inbox ✏=pencil 💌=letter 📸=camera 🎀=ribbon 🚙=car 👰=bride 🍼=bottle 🎂=cake 🍰=cake 🎓=grad 🏗=crane 🏥=hospital 🏦=bank 🏛=gov 💻=laptop 📣=mega 🛍=shop');
+  add('shabbah', '🏆=trophy 🎲=dice 🎭=charades 🕵=outsider 🧠=trivia 💣=bomb 🤐=taboo 👉=whois 🤔=wyr 📜=proverbs 🧓=proverbs 🎯=guess 🫖=dallah 🧩=memory 🃏=memory ✍=letters');
   add('faces', '🐪=jamal ☕=finjan 🦅=saqr');
   add('season', '🏮=fanoos');
   set['✖️2'] = 'assets/icons/ui/double.svg';

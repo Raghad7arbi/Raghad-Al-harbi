@@ -24,8 +24,8 @@ const DIR = 'assets/icons/ui';
     fs.writeFileSync(`${DIR}/${f}`, svg);
   }
   const names = fs.readdirSync(DIR).filter((n) => n.endsWith('.svg')).map((n) => n.slice(0, -4));
-  await p.setViewportSize({ width: 1220, height: 700 });
-  await p.setContent('<style>body{margin:0;padding:14px;background:#3B3570;display:grid;grid-template-columns:repeat(8,138px);gap:12px;font:12px sans-serif;color:#fff;text-align:center}img{width:126px;height:126px}div{background:#4a448a;border-radius:16px;padding:6px}</style>' +
+  await p.setViewportSize({ width: 1520, height: 900 });
+  await p.setContent('<style>body{margin:0;padding:14px;background:#3B3570;display:grid;grid-template-columns:repeat(10,138px);gap:12px;font:12px sans-serif;color:#fff;text-align:center}img{width:126px;height:126px}div{background:#4a448a;border-radius:16px;padding:6px}</style>' +
     names.map((n) => `<div><img src="data:image/svg+xml;base64,${fs.readFileSync(`${DIR}/${n}.svg`).toString('base64')}"><br>${n}</div>`).join(''));
   await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/claude-0/s/297385503233/scratchpad/ux/ui.png', fullPage: true }); await b.close(); console.log('ok');
 })();
