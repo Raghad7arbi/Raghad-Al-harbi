@@ -1,5 +1,5 @@
 /* اللعب أونلاين — ألعاب الأسئلة: الكل يجاوب على جواله بنفس اللحظة، والأسرع ياخذ نقاط أكثر.
-   الفطاحلة (مع اختيار المجال بالدور) · كمّل المثل · وش معناها؟ · فكّ الإيموجي */
+   الفطاحلة (مع اختيار المجال بالدور) · كمّل المثل · وش معناها؟ */
 (function () {
   'use strict';
   const { h, shuffle, pick } = SH;
@@ -114,12 +114,5 @@
   quiz({
     id: 'dialects', emoji: '🗣️', name: 'وش معناها؟', desc: 'كلمات من لهجات المملكة', total: 8, secs: 15,
     make: (R, n) => shuffle(SH.DIALECTS).slice(0, n).map((d) => mk('لهجة ' + d[1], '«' + d[0] + '»', d[2], d.slice(3, 6), `«${d[0]}» تعني: ${d[2]}. ${d[6]}`)),
-  });
-  quiz({
-    id: 'emoji', emoji: '🧩', name: 'فكّ الإيموجي', desc: 'مين يفكّ اللغز أول؟', total: 8, secs: 20,
-    make: (R, n) => shuffle(SH.EMOJI).slice(0, n).map((e) => {
-      const same = shuffle(SH.EMOJI.filter((x) => x !== e && x[2] === e[2])), rest = shuffle(SH.EMOJI.filter((x) => x !== e && x[2] !== e[2]));
-      return mk(e[2], e[0], e[1], same.concat(rest).slice(0, 3).map((x) => x[1]), null, true);
-    }),
   });
 })();

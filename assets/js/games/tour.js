@@ -4,13 +4,15 @@
   const { h, Sound, Store } = SH;
 
   /* ترتيب اللعب: تسخين خفيف، ثم تبادل بين الحركة والتفكير، والختام بالفطاحلة */
-  const ORDER = ['emoji', 'charades', 'guess', 'taboo', 'proverbs', 'memory', 'dialects', 'letters', 'duel', 'trivia'];
+  const ORDER = ['exact', 'charades', 'guess', 'taboo', 'proverbs', 'three', 'memory', 'forehead', 'dialects', 'letters', 'wave', 'duel', 'trivia'];
   /* إعدادات قصيرة عشان البطولة ما تطول (وتتغيّر من شاشة كل لعبة) */
   const SHORT = {
-    trivia: { rounds: 3 }, charades: { rounds: 2, time: 60 }, taboo: { rounds: 2, time: 60 }, emoji: { n: 8, time: 30 },
+    trivia: { rounds: 3 }, charades: { rounds: 2, time: 60 }, taboo: { rounds: 2, time: 60 }, exact: { rounds: 3, target: 10, view: 'show' }, three: { rounds: 3, secs: 5 }, forehead: { rounds: 1, time: 60 }, wave: { rounds: 2 },
     guess: { n: 5 }, proverbs: { n: 5 }, dialects: { n: 5 }, letters: { rounds: 3, time: 90 }, memory: { size: 16 }, duel: { to: 5 },
   };
   const NOTES = {
+    exact: 'كل فريق يختار واحد يوقّف العدّاد.',
+    three: 'كل فريق يجاوب في دوره.',
     guess: 'كل فريق يتشاور ويكتب توقّع واحد.',
     proverbs: 'كل فريق يتشاور ويجاوب في دوره.',
     dialects: 'كل فريق يتشاور ويجاوب في دوره.',
@@ -43,7 +45,7 @@
   function setup(ctx) {
     ctx.intro({
       setup: 'teams', min: 2, max: 4, startLabel: 'ابدأوا البطولة',
-      options: [{ key: 'games', label: 'ألعاب البطولة (اختاروا لعبتين أو أكثر)', multi: true, choices: ORDER.map((id) => [id, h('span.seg-g', SH.glyph(game(id), 26), ' ' + game(id).name)]), def: ['emoji', 'charades', 'guess', 'trivia'] }],
+      options: [{ key: 'games', label: 'ألعاب البطولة (اختاروا لعبتين أو أكثر)', multi: true, choices: ORDER.map((id) => [id, h('span.seg-g', SH.glyph(game(id), 26), ' ' + game(id).name)]), def: ['exact', 'charades', 'guess', 'trivia'] }],
       validate(cfg) {
         const list = cfg.games.filter((id) => id !== 'duel' || cfg.teams.length === 2);
         if (list.length < 2) return cfg.games.includes('duel') && cfg.teams.length !== 2 ? 'مبارزة الصقر لفريقين بس. اختاروا لعبة ثانية معها' : 'اختاروا لعبتين على الأقل';

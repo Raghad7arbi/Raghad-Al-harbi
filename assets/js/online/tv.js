@@ -99,6 +99,12 @@
         const what = s.step === 'reveal' ? 'كل واحد يشوف سالفته على جواله' : s.step === 'vote' ? 'صوّتوا: مين الدخيل؟' : 'اسألوا بعض وطلّعوا الدخيل';
         return h('div.tv-mid', s.cat ? h('p.tv-kicker', `السالفة من: ${s.cat[0]} ${s.cat[1]}`) : null, SH.art(g, 200), h('div.tv-big', what), answered());
       }
+      if (g.id === 'exact' && s.target) {
+        const goal = s.target * 100, times = s.times || {};
+        if (s.step !== 'reveal') return h('div.tv-mid', h('p.tv-kicker', 'وقّفوا العدّاد على'), h('div.tv-big', { dir: 'ltr' }, SH.stop.csText(goal)), answered());
+        const rows = Object.keys(times).sort((a, b) => Math.abs(times[a] - goal) - Math.abs(times[b] - goal)).slice(0, 5);
+        return h('div.tv-mid', h('p.tv-kicker', 'الأقرب لـ ' + SH.stop.csText(goal)), h('div.tv-opts.one', rows.map((id, k) => h('div.tv-opt' + (k === 0 ? '.right' : ''), h('span', String(k + 1)), `${name(id)} · ${SH.stop.csText(times[id])}`))));
+      }
       if (g.id === 'lie' && Array.isArray(s.items)) {
         return h('div.tv-mid', h('p.tv-kicker', 'وش الكذبة؟'), who(s.subject, 120),
           h('div.tv-opts.one', s.items.map((t, k) => h('div.tv-opt' + (s.step === 'reveal' ? (k === s.k ? '.right' : '.dim') : ''), h('span', LETTERS[k]), t))), s.step === 'reveal' ? null : answered());

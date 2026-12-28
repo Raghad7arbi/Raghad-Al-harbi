@@ -1,5 +1,5 @@
 /* شبّة — عامل الخدمة: يخزّن الملفات عشان الموقع يشتغل بدون نت */
-const CACHE = 'shabbah-v24';
+const CACHE = 'shabbah-v25';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/css/style.css',
@@ -9,14 +9,14 @@ const ASSETS = [
   'assets/icons/faces/shmagh.svg', 'assets/icons/faces/ghutra.svg', 'assets/icons/faces/sheila.svg', 'assets/icons/faces/dafair.svg', 'assets/icons/faces/jadd.svg', 'assets/icons/faces/jadda.svg', 'assets/icons/faces/kid.svg', 'assets/icons/faces/saqr.svg', 'assets/icons/faces/jamal.svg', 'assets/icons/faces/finjan.svg',
   'assets/js/core.js', 'assets/js/share.js', 'assets/js/app.js', 'assets/css/app.css', 'assets/js/engines.js',
   'assets/js/data/trivia.js', 'assets/js/data/quiz.js', 'assets/js/data/words.js', 'assets/js/data/social.js',
-  'assets/js/data/trivia-2.js', 'assets/js/data/quiz-2.js', 'assets/js/data/words-2.js', 'assets/js/data/social-2.js', 'assets/js/data/office.js',
+  'assets/js/data/trivia-2.js', 'assets/js/data/quiz-2.js', 'assets/js/data/words-2.js', 'assets/js/data/social-2.js', 'assets/js/data/office.js', 'assets/js/data/extra.js', 'assets/js/games/extra.js', 'assets/css/extra.css',
   'assets/js/games/trivia.js', 'assets/js/games/outsider.js', 'assets/js/games/charades.js', 'assets/js/games/social.js',
   'assets/js/games/quizzes.js', 'assets/js/games/party.js', 'assets/js/games/skill.js', 'assets/js/games/tour.js', 'assets/js/games/mine.js',
   'assets/js/online/config.js', 'assets/js/online/net.js', 'assets/js/online/online.js',
   'assets/js/online/play-social.js', 'assets/js/online/play-quiz.js', 'assets/js/online/play-turns.js', 'assets/js/online/play-skill.js', 'assets/js/online/hafla.js',
   'assets/fonts/lalezar-arabic-400-normal.woff2', 'assets/fonts/lalezar-latin-400-normal.woff2',
   'assets/fonts/readex-pro-arabic-wght-normal.woff2', 'assets/fonts/readex-pro-latin-wght-normal.woff2',
-  'assets/icons/shabbah/trivia.svg', 'assets/icons/shabbah/outsider.svg', 'assets/icons/shabbah/charades.svg', 'assets/icons/shabbah/dallah.svg', 'assets/icons/shabbah/taboo.svg', 'assets/icons/shabbah/wyr.svg', 'assets/icons/shabbah/proverbs.svg', 'assets/icons/shabbah/bomb.svg', 'assets/icons/shabbah/dialects.svg', 'assets/icons/shabbah/whois.svg', 'assets/icons/shabbah/emoji.svg', 'assets/icons/shabbah/guess.svg', 'assets/icons/shabbah/memory.svg', 'assets/icons/shabbah/duel.svg', 'assets/icons/shabbah/letters.svg', 'assets/icons/shabbah/bride.svg', 'assets/icons/shabbah/baby.svg', 'assets/icons/shabbah/bday.svg', 'assets/icons/shabbah/team.svg', 'assets/icons/shabbah/farewell.svg', 'assets/icons/shabbah/honor.svg', 'assets/icons/shabbah/welcome.svg', 'assets/icons/shabbah/tab-games.svg', 'assets/icons/shabbah/tab-online.svg', 'assets/icons/shabbah/tab-events.svg', 'assets/icons/shabbah/dice.svg', 'assets/icons/shabbah/trophy.svg', 'assets/icons/shabbah/won.svg', 'assets/icons/shabbah/lost.svg',
+  'assets/icons/shabbah/trivia.svg', 'assets/icons/shabbah/outsider.svg', 'assets/icons/shabbah/charades.svg', 'assets/icons/shabbah/dallah.svg', 'assets/icons/shabbah/taboo.svg', 'assets/icons/shabbah/wyr.svg', 'assets/icons/shabbah/proverbs.svg', 'assets/icons/shabbah/bomb.svg', 'assets/icons/shabbah/dialects.svg', 'assets/icons/shabbah/whois.svg', 'assets/icons/shabbah/exact.svg', 'assets/icons/shabbah/three.svg', 'assets/icons/shabbah/forehead.svg', 'assets/icons/shabbah/wave.svg', 'assets/icons/shabbah/guess.svg', 'assets/icons/shabbah/memory.svg', 'assets/icons/shabbah/duel.svg', 'assets/icons/shabbah/letters.svg', 'assets/icons/shabbah/bride.svg', 'assets/icons/shabbah/baby.svg', 'assets/icons/shabbah/bday.svg', 'assets/icons/shabbah/team.svg', 'assets/icons/shabbah/farewell.svg', 'assets/icons/shabbah/honor.svg', 'assets/icons/shabbah/welcome.svg', 'assets/icons/shabbah/tab-games.svg', 'assets/icons/shabbah/tab-online.svg', 'assets/icons/shabbah/tab-events.svg', 'assets/icons/shabbah/dice.svg', 'assets/icons/shabbah/trophy.svg', 'assets/icons/shabbah/won.svg', 'assets/icons/shabbah/lost.svg',
   'assets/icons/icon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
 ];
 

@@ -6,7 +6,7 @@
   const { h, Sound, Store, buzz } = SH;
   SH.app = !!window.ShabbahAndroid || new URLSearchParams(location.search).get('app') === '1';
 
-  const ICONS = 'trivia outsider charades dallah taboo wyr proverbs bomb dialects whois emoji guess memory duel letters bride baby bday team farewell honor welcome tab-games tab-online tab-events dice trophy won lost'.split(' ');
+  const ICONS = 'trivia outsider charades dallah taboo wyr proverbs bomb dialects whois exact three forehead wave guess memory duel letters bride baby bday team farewell honor welcome tab-games tab-online tab-events dice trophy won lost'.split(' ');
   const ALIAS = { knows: 'trivia', fieldq: 'trivia', ages: 'guess', lie: 'outsider', wishes: 'honor', thanks: 'honor', reveal: 'baby', finale: 'trophy', online: 'tab-online', hafla: 'tab-events', tour: 'trophy' };
   SH.iconSrc = (id) => `assets/icons/shabbah/${id}.svg`;
   SH.icon = (id, size, cls) => h('img.sk' + (cls ? '.' + cls : ''), { src: SH.iconSrc(id), alt: '', draggable: false, width: size, height: size, style: { width: size + 'px', height: size + 'px' } });
@@ -47,7 +47,7 @@
     const shown = () => games.filter((g) => mood === 'all' || g.moods.includes(mood));
     const grid = h('div.ah-grid');
     const draw = () => grid.replaceChildren(...shown().map((g) => h('a.ah-tile.dye-' + g.color, { href: '#' + g.id, id: 'tile-' + g.id, onclick() { Sound.play('pop'); scrolled = scroller.scrollTop; } },
-      SH.glyph(g, 66, 'bob'), h('b', SHORT[g.id] || g.name))));
+      SH.glyph(g, 66, 'bob'), h('b', SHORT[g.id] || g.name), g.isNew ? h('i.new-badge', 'جديد') : null)));
     const chips = h('div.ah-chips', { role: 'group', 'aria-label': 'مزاج الجلسة' }, MOODS.map(([k, label]) => h('button.chip', {
       type: 'button', 'aria-pressed': String(k === mood),
       onclick(e) { mood = k; Sound.play('tap'); [...chips.children].forEach((c) => c.setAttribute('aria-pressed', String(c === e.currentTarget))); draw(); },

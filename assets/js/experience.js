@@ -91,7 +91,7 @@
   }
 
   /* ---------- «وش نلعب؟» ---------- */
-  const RANGE = { trivia: [2, 16], outsider: [3, 10], charades: [4, 16], taboo: [4, 16], emoji: [2, 16], bomb: [3, 10], guess: [2, 8], letters: [2, 8], proverbs: [1, 8], dialects: [1, 8], memory: [1, 4], duel: [2, 2], wyr: [2, 30], whois: [3, 12], dallah: [2, 10] };
+  const RANGE = { trivia: [2, 16], outsider: [3, 10], charades: [4, 16], taboo: [4, 16], exact: [2, 8], three: [2, 10], forehead: [4, 16], wave: [4, 16], bomb: [3, 10], guess: [2, 8], letters: [2, 8], proverbs: [1, 8], dialects: [1, 8], memory: [1, 4], duel: [2, 2], wyr: [2, 30], whois: [3, 12], dallah: [2, 10] };
   function whatToPlay() {
     const last = Store.get('pick', {});
     let count = last.count || 4, mood = last.mood || 'all';
@@ -149,7 +149,7 @@
   /* ---------- كيف نلعب بالرسم ---------- */
   const HOW = {
     trivia: ['team', 'trivia', 'trophy'], outsider: ['outsider', 'dialects', 'whois'], charades: ['charades', 'guess', 'trophy'], taboo: ['taboo', 'dialects', 'bomb'],
-    bomb: ['bomb', 'dialects', 'lost'], emoji: ['emoji', 'trivia', 'trophy'], guess: ['guess', 'whois', 'trophy'], letters: ['letters', 'dice', 'trophy'],
+    bomb: ['bomb', 'dialects', 'lost'], exact: ['exact', 'whois', 'trophy'], three: ['team', 'three', 'trophy'], forehead: ['forehead', 'charades', 'trophy'], wave: ['outsider', 'wave', 'trophy'], guess: ['guess', 'whois', 'trophy'], letters: ['letters', 'dice', 'trophy'],
     proverbs: ['proverbs', 'dialects', 'trophy'], dialects: ['dialects', 'trivia', 'trophy'], memory: ['memory', 'trivia', 'trophy'], duel: ['duel', 'whois', 'trophy'],
     wyr: ['wyr', 'whois', 'dialects'], whois: ['whois', 'team', 'trophy'], dallah: ['dallah', 'dialects', 'welcome'],
   };

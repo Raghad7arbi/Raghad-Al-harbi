@@ -1,4 +1,4 @@
-/* القنبلة · فكّ الإيموجي · كم تتوقع؟ · إنسان حيوان جماد */
+/* القنبلة · كم تتوقع؟ · إنسان حيوان جماد */
 (function () {
   'use strict';
   const { h, Sound, buzz, rnd, shuffle } = SH;
@@ -88,66 +88,6 @@
         setup: 'players', min: 3, max: 10,
         options: [{ key: 'lives', label: 'كم قلب لكل لاعب؟', choices: [[1, '❤️'], [2, '❤️❤️'], [3, '❤️❤️❤️']], def: 2 }],
         onStart: (cfg) => bomb(ctx, cfg),
-      });
-    },
-  });
-
-  /* ---------- فكّ الإيموجي ---------- */
-  function emoji(ctx, cfg) {
-    const teams = cfg.teams;
-    const deck = SH.deck('emoji', SH.EMOJI);
-    let i = 0;
-
-    function puzzle() {
-      const [emo, answer, type] = deck.next();
-      let open = false;
-      const after = h('div', { style: { display: 'grid', gap: '12px' } });
-      const revealBtn = h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() { reveal(); } }, 'اكشف الجواب');
-      const tm = SH.timer(ctx, cfg.time, { onEnd() { reveal(); } });
-      function reveal() {
-        if (open) return; open = true; tm.stop(); Sound.play('reveal');
-        revealBtn.remove();
-        after.append(
-          h('div.note', h('b', 'الجواب: '), answer),
-          h('p.center.label', 'مين قالها أول؟'),
-          h('div.votes-grid', teams.map((t) => h('button.vote', { type: 'button', style: { '--c': t.color }, onclick() { t.score++; Sound.play('good'); buzz(25); next(); } }, t.name))),
-          h('button.btn.btn-ghost', { type: 'button', onclick() { Sound.play('tap'); next(); } }, 'ما أحد عرفها')
-        );
-        after.lastChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
-      ctx.view(
-        h('div.hud', tm.el, h('span.pill', `لغز ${i + 1} من ${cfg.n}`)),
-        SH.scorebar(teams, -1),
-        h('div.prompt.pop', h('span.tag', type), h('span.emo', emo)),
-        h('p.muted.center.small', 'أول فريق يصرخ بالجواب الصح ياخذ النقطة'),
-        revealBtn, after
-      );
-      tm.start();
-    }
-    function next() {
-      i++;
-      if (i < cfg.n) puzzle(); else ctx.results({ rows: teams, award: 'خبراء الإيموجي 😎' });
-    }
-    puzzle();
-  }
-
-  SH.add({
-    id: 'emoji', name: 'فكّ الإيموجي', emoji: '🧩', color: 'violet',
-    tagline: 'أمثال وأكلات ومعالم سعودية مكتوبة بالإيموجي. مين يفكّها أول؟',
-    players: 'فريقين إلى 4', time: '10 د', moods: ['brain', 'laugh', 'kids'],
-    how: [
-      'يطلع لغز بالإيموجي: مثل شعبي، أكلة، مدينة أو شي من يومياتنا.',
-      'أول فريق يصرخ بالجواب الصح ياخذ النقطة. ما فيه أدوار، الكل يلعب مع بعض.',
-      'إذا خلص الوقت ينكشف الجواب وتمشون للّي بعده.',
-    ],
-    start(ctx) {
-      ctx.intro({
-        setup: 'teams', min: 2, max: 4,
-        options: [
-          { key: 'n', label: 'كم لغز؟', choices: [[8, '8'], [12, '12'], [16, '16']], def: 12 },
-          { key: 'time', label: 'وقت اللغز', choices: [[20, '20 ثانية'], [30, '30 ثانية'], [45, '45 ثانية']], def: 30 },
-        ],
-        onStart: (cfg) => emoji(ctx, cfg),
       });
     },
   });

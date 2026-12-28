@@ -1,7 +1,49 @@
-/* اللعب أونلاين — إنسان حيوان جماد · تطابق · مبارزة الصقر */
+/* اللعب أونلاين — بالملّي · إنسان حيوان جماد · تطابق · مبارزة الصقر */
 (function () {
   'use strict';
   const { h, Sound, buzz, shuffle, pick, rnd } = SH;
+
+  /* ---------- بالملّي ----------
+     كل واحد يوقّف العدّاد على جواله (الوقت ينحسب عنده، فما يأثر النت). الأقرب نقطة، وبالملّي ثلاث. */
+  const exact = {
+    id: 'exact', emoji: '⏱', name: 'بالملّي', desc: 'وقّفوا العدّاد على الرقم', min: 2, calm: true,
+    async start(R) {
+      const ids = R.hereIds();
+      if (ids.length < 2) { SH.toast('«بالملّي» تحتاج لاعبين على الأقل'); return; }
+      await exact.round(R, { who: ids, round: 0, rounds: 3, scores: null });
+    },
+    round: (R, base) => R.put({ game: 'exact', step: 'run', who: base.who, round: base.round + 1, rounds: base.rounds, scores: base.scores || null, target: pick([5, 7, 10]), ends: R.now() + 60000, got: 0 }),
+    async reveal(R) {
+      const s = R.state, got = R.got(), times = {}, gains = {}, scores = Object.assign({}, s.scores || {});
+      Object.keys(got).forEach((id) => { times[id] = Number(got[id].cs); });
+      const off = (id) => Math.abs(times[id] - s.target * 100), best = Math.min(...Object.keys(times).map(off));
+      Object.keys(times).forEach((id) => { if (off(id) === best) { gains[id] = best === 0 ? 3 : 1; scores[id] = (scores[id] || 0) + gains[id]; } });
+      await R.step({ step: 'reveal', times, gains, scores, got: 0 });
+    },
+    auto: { run(R) { if (R.allIn() || R.now() >= R.state.ends) R.act(() => exact.reveal(R)); else R.syncGot(); } },
+    view(R) {
+      const s = R.state, ui = R.ui, me = R.me, S = SH.stop;
+      const hud = h('div.hud', h('span.pill', `الجولة ${s.round} من ${s.rounds}`));
+      if (s.step === 'run') {
+        if (!s.who.includes(me) || ui.sent != null) return [hud, h('div.sw', ui.sent != null ? h('div.sw-digits', { dir: 'ltr' }, S.csText(ui.sent.cs)) : null), R.waiting('ننتظر الباقين'), R.hostBtn('اكشفوا النتيجة', () => exact.reveal(R), '.btn-ghost')];
+        /* ما نعيد رسم العدّاد لما يرد أحد غيرنا */
+        ui.freeze = true;
+        return [hud, S.stopwatch({ target: s.target, onStop(cs) { ui.freeze = false; R.send({ cs }); } })];
+      }
+      if (s.step === 'reveal') {
+        const times = s.times || {}, gains = s.gains || {}, goal = s.target * 100;
+        const rows = s.who.slice().sort((a, b) => Math.abs((times[a] == null ? 1e9 : times[a]) - goal) - Math.abs((times[b] == null ? 1e9 : times[b]) - goal));
+        if (times[me] != null && R.mem.react !== s.n) { R.mem.react = s.n; Sound.play(gains[me] ? 'good' : 'bad'); }
+        return [hud,
+          h('div.sw-target', h('span', 'الهدف'), h('b', { dir: 'ltr' }, S.csText(goal))),
+          h('div.rank', rows.map((id, k) => h('div.rank-row', { style: { '--i': k } }, h('span.m', String(k + 1)), h('span.n', SH.avatar(R.players[id] && R.players[id].f, 32, 'inline'), R.nameOf(id), h('small', { dir: 'ltr' }, times[id] == null ? '—' : `${S.csText(times[id])}  (${S.diffText(times[id] - goal)})`)), h('span.s', gains[id] ? '+' + gains[id] : '')))),
+          h('p.label', { style: { margin: '0' } }, 'المجموع'), R.board(s.scores),
+          R.hostBtn(s.round < s.rounds ? 'الجولة الجاية' : 'النتيجة', () => (s.round < s.rounds ? exact.round(R, s) : R.put({ game: 'exact', step: 'end', who: s.who, scores: s.scores || null })))];
+      }
+      return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, SH.glyph({ id: 'finale', emoji: '🏆' }, 110)), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => exact.start(R))];
+    },
+  };
+  SH.onlineGame(exact);
 
   /* ---------- إنسان حيوان جماد ----------
      كل واحد يكتب إجاباته على جواله. أول واحد يخلّص يوقّف الكل، والنقاط تنحسب تلقائياً:
