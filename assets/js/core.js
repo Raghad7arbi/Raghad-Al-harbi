@@ -80,52 +80,20 @@
       if (this.ac.state === 'suspended') this.ac.resume().catch(() => {});
       return this.ac;
     },
-    tone(f, d, o = {}) {
-      const ac = this.ctx(); if (!ac) return;
-      const t = ac.currentTime + (o.at || 0);
-      const osc = ac.createOscillator(), g = ac.createGain();
-      osc.type = o.type || 'sine';
-      osc.frequency.setValueAtTime(f, t);
-      if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + d);
-      const v = o.vol == null ? 0.14 : o.vol;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(v, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      osc.connect(g).connect(ac.destination);
-      osc.start(t); osc.stop(t + d + 0.04);
-    },
-    noise(d, o = {}) {
-      const ac = this.ctx(); if (!ac) return;
-      const t = ac.currentTime + (o.at || 0);
-      const len = Math.floor(ac.sampleRate * d);
-      const buf = ac.createBuffer(1, len, ac.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-      const src = ac.createBufferSource(); src.buffer = buf;
-      const f = ac.createBiquadFilter(); f.type = 'lowpass';
-      f.frequency.setValueAtTime(o.from || 2000, t);
-      f.frequency.exponentialRampToValueAtTime(o.to || 200, t + d);
-      const g = ac.createGain(); g.gain.value = o.vol == null ? 0.3 : o.vol;
-      src.connect(f).connect(g).connect(ac.destination);
-      src.start(t);
-    },
+    bufs: {},
+    /* الأصوات نفسها في sounds.js، ونحتفظ بكل صوت بعد أول مرة */
     play(name) {
-      if (!this.on) return;
-      const s = this;
-      const lib = {
-        tap() { s.tone(520, 0.06, { type: 'triangle', vol: 0.08 }); },
-        pop() { s.tone(620, 0.09, { to: 1100, vol: 0.1 }); },
-        good() { s.tone(660, 0.12); s.tone(880, 0.12, { at: 0.1 }); s.tone(1320, 0.24, { at: 0.2 }); },
-        bad() { s.tone(230, 0.28, { type: 'sawtooth', to: 110, vol: 0.1 }); },
-        tick() { s.tone(1150, 0.04, { type: 'square', vol: 0.045 }); },
-        tock() { s.tone(760, 0.05, { type: 'square', vol: 0.05 }); },
-        end() { s.tone(320, 0.5, { type: 'square', to: 150, vol: 0.09 }); },
-        flip() { s.noise(0.07, { from: 3200, to: 900, vol: 0.14 }); },
-        reveal() { s.tone(300, 0.45, { to: 950, vol: 0.12 }); },
-        boom() { s.noise(1.0, { from: 1100, to: 50, vol: 0.8 }); s.tone(95, 0.7, { to: 32, vol: 0.5 }); },
-        win() { [523, 659, 784, 1047, 1319].forEach((f, i) => s.tone(f, 0.22, { at: i * 0.11, type: 'triangle', vol: 0.13 })); s.tone(1047, 0.6, { at: 0.6, vol: 0.1 }); },
-      };
-      try { lib[name] && lib[name](); } catch (e) { /* الصوت غير متاح */ }
+      if (!this.on || !window.SHSounds) return;
+      try {
+        const ac = this.ctx(); if (!ac) return;
+        let buf = this.bufs[name];
+        if (!buf) {
+          const data = window.SHSounds.make(name, ac.sampleRate); if (!data) return;
+          buf = this.bufs[name] = ac.createBuffer(1, data.length, ac.sampleRate);
+          buf.getChannelData(0).set(data);
+        }
+        const src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination); src.start();
+      } catch (e) { /* الصوت غير متاح */ }
     },
   };
   const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) { /* ما فيه اهتزاز */ } };
@@ -149,7 +117,7 @@
         p.vy += 0.55 * dpr; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
         c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c; c.globalAlpha = Math.max(0, 1 - el / life);
         if (p.tri) { c.beginPath(); c.moveTo(0, -p.s / 2); c.lineTo(p.s / 2, p.s / 2); c.lineTo(-p.s / 2, p.s / 2); c.fill(); }
-        else c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        else { c.beginPath(); c.moveTo(0, -p.s * 0.65); c.lineTo(p.s * 0.45, 0); c.lineTo(0, p.s * 0.65); c.lineTo(-p.s * 0.45, 0); c.fill(); }   /* معيّن السدو */
         c.restore();
       }
       if (el < life && cv.isConnected) requestAnimationFrame(loop); else cv.remove();
@@ -533,7 +501,7 @@
       if (spec.setup === 'players') cfg.players = roster;
       const err = spec.validate && spec.validate(cfg);
       if (err) { Sound.play('bad'); toast(err); return; }
-      Sound.play('good'); buzz(30);
+      Sound.play('start'); buzz([30, 140, 30, 140, 70]);   /* تثليثة النجر، تحسّها بيدك */
       if (!pre) { const optOnly = {}; (spec.options || []).forEach((o) => { optOnly[o.key] = cfg[o.key]; }); Store.set('opt:' + g.id, optOnly); }
       ctx.dirty = true;
       spec.onStart(cfg);

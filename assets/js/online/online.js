@@ -278,7 +278,12 @@
         if (isHost() && !inboxOff) inboxOff = net.on(base + '/inbox', (x) => { inbox = x || {}; tick(); });
         render(); tick();
       }),
-      net.on(base + '/players', (v) => { players = v || {}; render(); tick(); }),
+      net.on(base + '/players', (v) => {
+        const was = Object.keys(players || {}).length;
+        players = v || {};
+        if (was && Object.keys(players).length > was && state && !game()) Sound.play('start');   /* النجر يرحّب بالضيف */
+        render(); tick();
+      }),
       net.on(base + '/state', (v) => { state = v; render(); tick(); }),
       net.on(`${base}/secret/${me}`, (v) => { secret = v; render(); tick(); }),
       net.connected((ok) => {

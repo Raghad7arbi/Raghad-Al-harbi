@@ -3,7 +3,7 @@
    فيها: أيقونات شبّة بدل الإيموجي، رئيسية بحجم الجوال، شريط تنقّل سفلي، وردّة فعل الجواب. */
 (function () {
   'use strict';
-  const { h, Sound, Store } = SH;
+  const { h, Sound, Store, buzz } = SH;
   SH.app = !!window.ShabbahAndroid || new URLSearchParams(location.search).get('app') === '1';
 
   const ICONS = 'trivia outsider charades dallah taboo wyr proverbs bomb dialects whois emoji guess memory duel letters bride baby bday team farewell honor welcome tab-games tab-online tab-events dice trophy won lost'.split(' ');
@@ -68,6 +68,13 @@
         chips,
         scroller),
       SH.tabbar('games'));
+    const head = app.querySelector('.ah-head');
+    head.addEventListener('click', (e) => {
+      if (e.target.closest('button') || head.classList.contains('hayyakom')) return;
+      head.classList.add('hayyakom');
+      Sound.play('welcome'); buzz([30, 140, 30, 140, 70, 400, 30, 140, 30, 140, 70]);
+      setTimeout(() => head.classList.remove('hayyakom'), 3200);
+    });
     const scene = app.querySelector('.ah-scene svg');
     if (scene) scene.setAttribute('preserveAspectRatio', 'xMidYMax slice');   /* المشهد يملى عرض الجوال */
     scroller.scrollTop = scrolled;
