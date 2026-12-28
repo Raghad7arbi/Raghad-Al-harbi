@@ -230,12 +230,12 @@
         busy.textContent = failed ? `${failed === 1 ? 'صورة وحدة' : failed + ' صور'} ما قدرنا نقرأها. جرّبوا صورة ثانية.` : '';
         Sound.play('pop'); save(); draw();
       } });
-      const draw = () => grid.replaceChildren(
+      const draw = () => grid.replaceChildren(...[
         ...draft.photos.map((d, i) => h('div.ph',
           h('img', { src: d, alt: 'صورة ' + (i + 1) }), i === 0 ? h('span.ph-tag', 'الغلاف') : null,
           h('button.ph-x', { type: 'button', 'aria-label': 'حذف الصورة ' + (i + 1), onclick() { draft.photos.splice(i, 1); draft.ages.splice(i, 1); Sound.play('tap'); save(); draw(); } }, '✕'),
           ty.team ? null : h('input.inp', { type: 'text', inputMode: 'numeric', maxLength: 2, placeholder: 'العمر؟', 'aria-label': 'العمر في الصورة ' + (i + 1), value: digits(draft.ages[i]), oninput(e) { draft.ages[i] = digits(e.target.value); }, onchange: save }))),
-        draft.photos.length < MAXP ? h('button.ph-add', { type: 'button', onclick() { file.click(); } }, h('span', { 'aria-hidden': 'true' }, '＋'), draft.photos.length ? 'صور زيادة' : 'أضيفوا صور') : null);
+        draft.photos.length < MAXP ? h('button.ph-add', { type: 'button', onclick() { file.click(); } }, h('span', { 'aria-hidden': 'true' }, '＋'), draft.photos.length ? 'صور زيادة' : 'أضيفوا صور') : null].filter(Boolean));
       draw();
       const next = () => {
         draft.name = draft.name.trim().replace(/\s+/g, ' ');

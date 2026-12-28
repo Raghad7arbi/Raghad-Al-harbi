@@ -44,8 +44,8 @@
             : `الأقلية (${min}) تدافع عن رأيها${defend ? ` في ${defend} ثانية ⏱️` : '!'}`;
         /* عدّاد وقت الدفاع (لو اختاروا وقت في الإعدادات) */
         const tm = talk && defend ? SH.timer(ctx, defend, { onEnd() { SH.toast('خلص وقت الدفاع! ⏱️'); } }).start() : null;
-        footer.replaceChildren(h('div.note', verdict), tm ? h('div.center', { style: { display: 'grid', justifyItems: 'center' } }, tm.el) : null,
-          h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() { if (tm) tm.stop(); Sound.play('pop'); show(); } }, 'السؤال التالي'));
+        footer.replaceChildren(...[h('div.note', verdict), tm ? h('div.center', { style: { display: 'grid', justifyItems: 'center' } }, tm.el) : null,
+          h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() { if (tm) tm.stop(); Sound.play('pop'); show(); } }, 'السؤال التالي')].filter(Boolean));
       }
 
       footer.append(h('div.row', undo, revealBtn));

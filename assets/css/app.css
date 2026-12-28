@@ -63,9 +63,23 @@ html.app .hf-type small { display: none; }
 html.app .hf-act > .sk { flex: none; }
 
 /* ردّة فعل الجواب */
-html.app .react { position: fixed; z-index: 55; left: 28px; right: 28px; top: 22vh; max-width: 420px; margin-inline: auto; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 14px; border-radius: 28px; text-align: center; box-shadow: 0 8px 0 rgba(0, 0, 0, .35); animation: reactPop 1.5s ease both; }
-html.app .react b { font-family: var(--font-display); font-weight: 400; font-size: 36px; line-height: 1.4; }
-html.app .react span { font-weight: 700; font-size: 15px; }
-html.app .react.won { background: var(--gold); color: #33230A; }
-html.app .react.lost { background: #F0699C; color: #3A0A1E; }
-@keyframes reactPop { 0% { transform: scale(.6); opacity: 0; } 14% { transform: scale(1.05); opacity: 1; } 22%, 82% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-14px) scale(.96); opacity: 0; } }
+html.app .opt { position: relative; }
+html.app .react { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 4; pointer-events: none; color: inherit; }
+html.app .react.loose { position: fixed; z-index: 55; overflow: hidden; }
+html.app .react i { position: absolute; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%); animation: spark-pop .85s cubic-bezier(.15, .7, .3, 1) both; }
+html.app .react i.star { border-radius: 0; -webkit-clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); width: 14px !important; height: 14px !important; }
+html.app .react .say { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; padding: 2px 16px; border-radius: 999px; font-family: var(--font-display); font-weight: 400; font-size: 21px; line-height: 1.6; box-shadow: 0 4px 0 rgba(0, 0, 0, .25); animation: say-up 1.4s ease both; }
+html.app .react .say.won { background: var(--gold); color: #33230A; }
+html.app .react .say.lost { background: #FFF6E6; color: #8A1F45; }
+@keyframes spark-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+  15% { opacity: 1; }
+  70% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 14px)) scale(.4); }
+}
+@keyframes say-up { 0% { opacity: 0; transform: translate(-50%, -60%) scale(.6); } 18% { opacity: 1; transform: translate(-50%, -100%) scale(1.08); } 30%, 80% { opacity: 1; transform: translate(-50%, -100%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -150%) scale(.95); } }
+
+/* ما فيه ألوان تتداخل: الشريط العلوي والزر الثابت تحت لهم خلفية كاملة */
+html.app .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.app .sticky-cta { bottom: 0; margin-left: -16px; margin-right: -16px; margin-bottom: -24px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--bg2); box-shadow: 0 -10px 16px var(--bg2); }
+html.app .topbar .title { min-width: 0; white-space: nowrap; font-size: clamp(18px, 5.3vw, 24px); }

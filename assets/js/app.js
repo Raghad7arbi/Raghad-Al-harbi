@@ -73,12 +73,30 @@
     scroller.scrollTop = scrolled;
   };
 
-  /* ---------- ردّة فعل الجواب ---------- */
-  SH.react = (ok, title, sub) => {
-    document.querySelectorAll('.react').forEach((n) => n.remove());
-    const el = h('div.react' + (ok ? '.won' : '.lost'), { role: 'status' }, SH.icon(ok ? 'won' : 'lost', 108), h('b', title), sub ? h('span', sub) : null);
-    document.body.append(el);
-    if (ok) SH.confetti(90);
-    setTimeout(() => el.remove(), 1500);
+  /* ---------- ردّة فعل الجواب: فراقيع صغيرة فوق الجواب، وكلمة قصيرة ---------- */
+  const SPARKS = ['#FFC83D', '#FF8A1F', '#FF5C6C', '#2FD08A', '#17B5B0', '#F0699C', '#FFF6E6'];
+  function burst(box, x, y, delay) {
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, d = 30 + Math.random() * 30, size = 6 + Math.random() * 7;
+      box.append(h('i' + (i % 3 === 0 ? '.star' : ''), { style: {
+        left: x + 'px', top: y + 'px', width: size + 'px', height: size + 'px', background: SPARKS[(i + Math.floor(delay / 100)) % SPARKS.length],
+        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d + 'px', animationDelay: delay + 'ms',
+      } }));
+    }
+  }
+  SH.react = (ok, title) => {
+    /* ننتظر لين تنرسم الأزرار، ونلزق الفراقيع بزر الجواب نفسه عشان تتحرك معه لو تحركت الصفحة */
+    setTimeout(() => {
+      document.querySelectorAll('.react').forEach((n) => n.remove());
+      const target = document.querySelector(ok ? '.opt.right' : '.opt.wrong') || document.querySelector('.opt.right');
+      const box = h('span.react' + (target ? '' : '.loose'), { role: 'status' });
+      (target || document.body).append(box);
+      const w = box.offsetWidth, hh = box.offsetHeight;
+      const x = target ? w * 0.22 : w / 2, y = target ? hh / 2 : hh * 0.4;
+      if (ok) [[0, 0, 0], [w * 0.5, -14, 170], [w * 0.24, 10, 330]].forEach(([dx, dy, t]) => burst(box, x + dx, y + dy, t));
+      box.append(h('b.say' + (ok ? '.won' : '.lost'), { style: { left: x + 'px', top: target ? '4px' : y + 'px' } }, title));
+      setTimeout(() => box.remove(), 1400);
+    }, 30);
   };
 })();
