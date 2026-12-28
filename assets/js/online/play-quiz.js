@@ -89,13 +89,14 @@
           ];
           if (!done) return head.concat([spec ? h('p.muted.center', def.specHint ? def.specHint(R) : 'تتفرّجون هالجولة.') : null, ui.sent != null || spec ? R.waiting(spec ? 'جاوبوا' : 'ننتظر الباقين') : null]);
           const gains = s.gains || {}, right = Object.keys(gains).map((id) => R.nameOf(id));
+          if (SH.react && !spec && R.mem.react !== s.n) { R.mem.react = s.n; SH.react(!!gains[me], gains[me] ? 'كفو!' : 'يا خسارة!', gains[me] ? '+' + gains[me] : 'الجواب: ' + q.opts[s.c]); }
           return head.concat([
             spec ? (s.note ? h('div.note', s.note) : null) : h('div.note', h('b', gains[me] ? `كفو! +${gains[me]} ` : my == null ? 'ما لحقت تجاوب. ' : 'لا، مو هذي. '), s.note || ''),
             h('p.muted.center.small', right.length ? 'جاوبوا صح: ' + right.join('، ') : 'ولا أحد جاوب صح!'),
             R.board(s.scores), R.hostBtn(s.i + 1 < s.total ? 'السؤال التالي' : 'النتيجة', () => g.next(R)),
           ]);
         }
-        return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, '🏆'), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => g.start(R))];
+        return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, SH.glyph({ id: 'finale', emoji: '🏆' }, 110)), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => g.start(R))];
       },
     };
     SH.onlineGame(g);

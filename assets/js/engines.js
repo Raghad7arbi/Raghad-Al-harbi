@@ -113,6 +113,7 @@
         let gain = 0;
         if (ok) { gain = 10 + Math.round((tm.left / tm.total) * 5); p.score += gain; p.right++; Sound.play('good'); buzz(25); }
         else if (txt !== null) { Sound.play('bad'); buzz(140); }
+        if (SH.react) SH.react(ok, ok ? 'كفو!' : 'يا خسارة!', ok ? '+' + gain : 'الجواب: ' + q.correct);
         i++;
         after.append(
           h('div.note', h('b', ok ? `كفو! +${gain} ` : txt === null ? 'خلص الوقت! ' : 'لا، مو هذي. '), q.note || ''),

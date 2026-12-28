@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
 import android.view.View;
@@ -35,6 +36,7 @@ public class MainActivity extends Activity {
     private static final int PICK_FILES = 1;
 
     private WebView web;
+    private View root;
     private ValueCallback<Uri[]> fileCallback;
     private String bridge = "";
 
@@ -44,10 +46,11 @@ public class MainActivity extends Activity {
         bridge = readAsset("bridge.js");
 
         web = new WebView(this);
-        FrameLayout root = new FrameLayout(this);
-        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        FrameLayout frame = new FrameLayout(this);
+        root = frame;
+        frame.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         /* نترك مكان لشريط الحالة وأزرار النظام ولوحة المفاتيح */
-        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+        frame.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @SuppressWarnings("deprecation")
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
@@ -55,7 +58,7 @@ public class MainActivity extends Activity {
                 return in.consumeSystemWindowInsets();
             }
         });
-        setContentView(root);
+        setContentView(frame);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -206,6 +209,24 @@ public class MainActivity extends Activity {
 
     /* الدوال اللي تناديها صفحة الموقع (عن طريق assets/bridge.js) */
     private class Bridge {
+        @JavascriptInterface
+        public void theme(final boolean dark) {
+            runOnUiThread(new Runnable() {
+                @SuppressWarnings("deprecation")
+                @Override
+                public void run() {
+                    int color = dark ? 0xFF0F1128 : 0xFFF7EDDC;
+                    root.setBackgroundColor(color);
+                    getWindow().setStatusBarColor(color);
+                    getWindow().setNavigationBarColor(color);
+                    int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+                    View decor = getWindow().getDecorView();
+                    int flags = decor.getSystemUiVisibility();
+                    decor.setSystemUiVisibility(dark ? flags & ~light : flags | light);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void share(final String title, final String text, final String base64, final String name) {
             final Intent send = new Intent(Intent.ACTION_SEND);

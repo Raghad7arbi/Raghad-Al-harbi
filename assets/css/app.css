@@ -1,0 +1,71 @@
+/* شبّة — تنسيق واجهة تطبيق الجوال. كل القواعد تحت html.app فما تأثر على الموقع */
+html.app, html.app body { height: 100%; }
+html.app body { -webkit-user-select: none; user-select: none; }
+html.app input, html.app textarea { -webkit-user-select: text; user-select: text; }
+html.app #app { min-height: 100%; }
+html.app ::-webkit-scrollbar { display: none; }
+html.app .sk { display: block; flex: none; -webkit-user-drag: none; }
+html.app .sk.bob { animation: bob 2.8s ease-in-out infinite; }
+
+/* الرئيسية */
+html.app .ah { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-bottom: 76px; }
+html.app .ah-head { position: relative; flex: none; height: clamp(150px, 23vh, 196px); overflow: hidden; }
+html.app .ah-scene { position: absolute; inset: auto 0 0 0; height: 100%; }
+html.app .ah-scene .scene { width: 100%; height: 100%; max-width: none; margin: 0; }
+html.app .ah-title { position: absolute; top: 0; inset-inline: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+html.app .ah-title h1 { margin: 0; font-size: 56px; line-height: 1.25; padding: 0 16px; background: linear-gradient(#FFE38F 20%, #FFB02E 48%, #FF6A2B 70%, #E2343B); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html.app .ah-title span { font-family: var(--font-display); font-size: 16px; margin-top: -8px; }
+html.app .ah-gear { position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--surface); box-shadow: 0 4px 0 rgba(0, 0, 0, .28); }
+html.app .ah > .sadu { flex: none; height: 14px; }
+html.app .ah-actions { display: flex; gap: 10px; padding: 12px 14px 6px; flex: none; }
+html.app .ah-actions > * { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 18px; font-family: var(--font-display); text-decoration: none; transition: transform .08s; }
+html.app .ah-actions > *:active { transform: translateY(3px); }
+html.app .ah-quick { flex: 1; background: var(--fire); color: #2A1505; font-size: 23px; box-shadow: 0 5px 0 var(--fire2); }
+html.app .ah-tour { width: 116px; background: var(--surface); color: var(--accent); font-size: 19px; box-shadow: inset 0 0 0 2px var(--gold), 0 5px 0 rgba(0, 0, 0, .26); }
+html.app .ah-chips { display: flex; gap: 8px; overflow-x: auto; padding: 6px 14px 8px; flex: none; scrollbar-width: none; }
+html.app .ah-chips .chip { flex: none; min-height: 44px; }
+html.app .ah-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 18px; }
+html.app .ah-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px 10px; max-width: 620px; margin-inline: auto; }
+html.app .ah-tile { height: 112px; border-radius: 22px; background: var(--g); color: var(--g-ink); box-shadow: 0 5px 0 var(--g2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; transition: transform .08s; }
+html.app .ah-tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--g2); }
+html.app .ah-tile b { font-family: var(--font-display); font-weight: 400; font-size: clamp(14px, 4.3vw, 18px); line-height: 1.3; white-space: nowrap; }
+
+/* الشريط السفلي */
+html.app .tabbar { position: fixed; inset: auto 0 0 0; z-index: 20; height: 76px; display: flex; background: var(--surface); box-shadow: 0 -6px 18px rgba(0, 0, 0, .2); }
+html.app .tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: 12px; }
+html.app .tabbar a span { display: grid; place-items: center; width: 62px; height: 40px; border-radius: 999px; }
+html.app .tabbar a.on { color: var(--accent); }
+html.app .tabbar a.on span { background: color-mix(in srgb, var(--gold) 26%, transparent); }
+html.app .game.tabroot { padding-bottom: 76px; }
+html.app .game.tabroot > .topbar, html.app .game.tabroot > .topbar-band { display: none; }
+html.app .toast { bottom: 92px; }
+
+/* شاشات اللعبة */
+html.app .topbar-band { height: 14px; background: var(--sadu) repeat-x center / auto 100%; }
+html.app .topbar .title { gap: 6px; }
+html.app .intro-hero { padding-block: 14px 22px; }
+html.app .intro-hero .e, html.app .intro-hero > .sk { animation: bob 2.6s ease-in-out infinite; margin-inline: auto; }
+html.app details.how summary { cursor: pointer; font-family: var(--font-display); font-size: 22px; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+html.app details.how summary::-webkit-details-marker { display: none; }
+html.app details.how summary::after { content: "+"; color: var(--accent); font-size: 28px; line-height: 1; }
+html.app details.how[open] summary::after { content: "−"; }
+html.app details.how[open] summary { margin-bottom: 12px; }
+html.app .modal { padding: 0; }
+html.app .modal-box { border-radius: 30px 30px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+html.app .pickt > .sk { margin-bottom: 2px; }
+html.app .pass > .sk, html.app .center > .sk, html.app .view > .sk { margin-inline: auto; }
+
+/* أونلاين والمناسبات */
+html.app .hf-types, html.app .hf-types.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.app .hf-type { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; min-height: 86px; padding: 8px 10px; text-align: start; }
+html.app .hf-type b { font-size: 19px; }
+html.app .hf-type small { display: none; }
+html.app .hf-act > .sk { flex: none; }
+
+/* ردّة فعل الجواب */
+html.app .react { position: fixed; z-index: 55; left: 28px; right: 28px; top: 22vh; max-width: 420px; margin-inline: auto; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 14px; border-radius: 28px; text-align: center; box-shadow: 0 8px 0 rgba(0, 0, 0, .35); animation: reactPop 1.5s ease both; }
+html.app .react b { font-family: var(--font-display); font-weight: 400; font-size: 36px; line-height: 1.4; }
+html.app .react span { font-weight: 700; font-size: 15px; }
+html.app .react.won { background: var(--gold); color: #33230A; }
+html.app .react.lost { background: #F0699C; color: #3A0A1E; }
+@keyframes reactPop { 0% { transform: scale(.6); opacity: 0; } 14% { transform: scale(1.05); opacity: 1; } 22%, 82% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-14px) scale(.96); opacity: 0; } }

@@ -116,6 +116,7 @@
 .dye-tour .seg button[aria-pressed="true"], .dye-tour .steps li::before { background: var(--gold); color: #33230A; }
 .dye-night .name-row input:focus, .dye-tour .name-row input:focus { border-color: var(--gold); }
 /* نص يتبدّل حسب الوضع (مثل اسم البطولة) */
+.seg-g { display: inline-flex; align-items: center; justify-content: center; gap: 6px; vertical-align: middle; }
 .when-day { display: var(--show-day); }
 .when-night { display: var(--show-night); }
 

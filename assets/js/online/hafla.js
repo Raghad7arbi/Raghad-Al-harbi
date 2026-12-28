@@ -244,7 +244,7 @@
         Sound.play('pop'); save(); questions();
       };
       ctx.view(
-        h('div.intro-hero', h('span.e', { 'aria-hidden': 'true' }, ty.emoji), h('h1', ty.label), h('p', opt.edit ? 'عدّلوا اللي تبون، والتغيير يوصل للكل مباشرة.' : 'خطوة 1 من 2: الاسم والصور.')),
+        h('div.intro-hero', h('span.e', { 'aria-hidden': 'true' }, SH.glyph({ id: draft.type, emoji: ty.emoji }, 96)), h('h1', ty.label), h('p', opt.edit ? 'عدّلوا اللي تبون، والتغيير يوصل للكل مباشرة.' : 'خطوة 1 من 2: الاسم والصور.')),
         h('div.card',
           h('div.field', h('span.label', ty.who), name),
           ty.gender ? h('div.field', h('span.label', ty.office ? 'المناسبة لـ' : 'الحفلة لـ'), SH.seg(ty.office ? [[true, 'زميلة'], [false, 'زميل']] : [[true, 'بنت'], [false, 'ولد']], !!draft.f, (v) => { draft.f = v; save(); })) : null,
@@ -366,13 +366,14 @@
       home(ctx);
     };
     const tiles = (group) => h('div.hf-types' + (group === 'work' ? '.two' : ''), Object.keys(TYPES).filter((k) => TYPES[k].group === group).map((k) => h('button.hf-type.dye-' + TYPES[k].color, { id: 'hf-type-' + k, type: 'button', onclick() { Sound.play('pop'); start(blank(k)); } },
-      h('span.e', { 'aria-hidden': 'true' }, TYPES[k].emoji), h('b', TYPES[k].label), h('small', TYPES[k].desc))));
+      h('span.e', { 'aria-hidden': 'true' }, SH.glyph({ id: k, emoji: TYPES[k].emoji }, 52)), h('b', TYPES[k].label), h('small', TYPES[k].desc))));
     ctx.view(
-      h('div.intro-hero', h('span.e', { 'aria-hidden': 'true' }, '🎉'), h('h1', 'حفلتكم على شبّة'), h('p', 'مناسبة خاصة أو فعالية للفريق: تجهّزونها مرة، والكل يلعب من جواله فقرات مخصّصة لكم.')),
+      h('div.intro-hero', SH.app ? SH.icon('tab-events', 92) : h('span.e', { 'aria-hidden': 'true' }, '🎉'), h('h1', 'حفلتكم على شبّة'), h('p', 'مناسبة خاصة أو فعالية للفريق: تجهّزونها مرة، والكل يلعب من جواله فقرات مخصّصة لكم.')),
       draft && TYPES[draft.type] ? h('div.card', h('h3', 'عندكم تجهيز ما كمل'), h('p.muted', `${TYPES[draft.type].emoji} ${TYPES[draft.type].label}${draft.name ? ' · ' + draft.name : ''}`),
         h('div.row', h('button.btn.btn-primary', { type: 'button', onclick() { Sound.play('pop'); start(Object.assign(blank(draft.type), draft)); } }, 'كمّلوا تجهيزها'),
           h('button.btn', { type: 'button', onclick() { Sound.play('tap'); Store.set('hafla:draft', null); home(ctx); } }, 'امسحوها'))) : null,
       h('p.label', { style: { margin: '0' } }, 'مناسبات الأهل والأصحاب'), tiles('home'),
+      SH.app ? h('div.sadu', { role: 'presentation', style: { height: '14px', borderRadius: '6px' } }) : null,
       h('p.label', { style: { margin: '0' } }, 'الدوام والفريق'), tiles('work'),
       list.length ? h('div', { style: { display: 'grid', gap: '8px' } }, h('p.label', { style: { margin: '0' } }, 'حفلاتكم الجاهزة'),
         h('div.own-list', list.map((x) => h('div.own-item',
@@ -385,6 +386,7 @@
         'في الآخر تتويج، ودفتر كلمات تحفظونه ذكرى.',
       ].map((s) => h('li', s))))
     );
+    ctx.tabs('events');
   }
 
   /* ---------- الصفحة داخل الغرفة ---------- */
@@ -459,7 +461,7 @@
     const p = R.party, ty = typeOf(p), host = R.isHost(), me = R.me, meta = R.meta, done = meta.done || {};
     const n = R.here().length, cover = R.photos[0], stars = R.starBoard(), starName = ty.star(p), Noun = 'ال' + noun(p), field = ty.team ? fieldRow(p) : null;
     const hero = h('div.hf-hero',
-      h('div.hf-cover', cover ? h('img', { src: cover, alt: p.name }) : h('span', { 'aria-hidden': 'true' }, ty.emoji), cover ? h('i', { 'aria-hidden': 'true' }, ty.emoji) : null),
+      h('div.hf-cover', cover ? h('img', { src: cover, alt: p.name }) : h('span', { 'aria-hidden': 'true' }, SH.glyph({ id: p.type, emoji: ty.emoji }, 100)), cover ? h('i', { 'aria-hidden': 'true' }, SH.glyph({ id: p.type, emoji: ty.emoji }, 36)) : null),
       h('p.eyebrow', ty.label), h('h1', p.name),
       field && field[0] !== 'general' ? h('span.pill', field[1] + ' ' + field[2]) : null,
       p.g ? h('span.pill.gold', p.g === 'g' ? '💗 البيبي بنت' : '💙 البيبي ولد') : null,
@@ -497,7 +499,7 @@
     const row = (g, i) => {
       const why = n < g.min ? `تحتاج ${g.min} لاعبين` : g.ready ? g.ready(R) : null;
       return h('button.hf-act' + (done[g.id] ? '.done' : ''), { id: 'act-' + g.id, type: 'button', disabled: !!why, onclick() { Sound.play('pop'); R.act(() => g.start(R)); } },
-        h('span.st', done[g.id] ? '✓' : String(i + 1)), h('span.e', { 'aria-hidden': 'true' }, g.emoji),
+        h('span.st', done[g.id] ? '✓' : String(i + 1)), h('span.e', { 'aria-hidden': 'true' }, SH.glyph(g, 42)),
         h('span.nm', R.label(g), h('small', why || (g.pdesc ? g.pdesc(R) : g.desc))), h('span.go', done[g.id] ? 'نعيدها' : 'ابدأ'));
     };
     return [hero, strip, people, teamCtl,
@@ -759,7 +761,7 @@
   const pickN = (a, n) => shuffle(a).slice(0, n);
   SH.hafla = {
     lobby, noun, types: TYPES,
-    skin: (p) => ({ emoji: typeOf(p).emoji, name: title(p), color: typeOf(p).color, how: typeOf(p).team ? [
+    skin: (p) => ({ id: p.type, emoji: typeOf(p).emoji, name: title(p), color: typeOf(p).color, how: typeOf(p).team ? [
       'المستضيف يشغّل الفقرات وحدة ورا الثانية، وكل واحد يجاوب من جواله.',
       'أول ثلاثة في كل فقرة ياخذون نجوم. ولو قسّمتوا فرق، نجوم كل واحد تنحسب لفريقه.',
       'الفعالية خاصة: ما يدخلها إلا اللي معه رابط الدعوة.',
@@ -769,7 +771,7 @@
       'أول ثلاثة في كل فقرة ياخذون نجوم، وفي الآخر التتويج.',
       `ال${noun(p)} خاصة: ما يدخلها إلا اللي معه رابط الدعوة.`,
     ] }),
-    inviteHero: (p) => [h('span.e', { 'aria-hidden': 'true' }, typeOf(p).emoji), h('h1', title(p)), h('p', `أنتم معزومين! اكتبوا اسمكم وادخلوا ال${noun(p)}.`)],
+    inviteHero: (p) => [h('span.e', { 'aria-hidden': 'true' }, SH.glyph({ id: p.type, emoji: typeOf(p).emoji }, 96)), h('h1', title(p)), h('p', `أنتم معزومين! اكتبوا اسمكم وادخلوا ال${noun(p)}.`)],
     inviteText: (p) => `أنتم معزومين على ${title(p)} 🎉 ادخلوا من الرابط، وجهّزوا جوالاتكم للفقرات:`,
     /* سوالف المناسبة اللي تدخل في «مين فينا؟» و«لو خيّروك» و«دوّر الدلّة» */
     extra(p, kind) {

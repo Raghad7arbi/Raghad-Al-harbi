@@ -320,6 +320,8 @@
   /* ---------- الصفحة الرئيسية ---------- */
   const DALLAH = '<svg viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="#FFE38F"/><stop offset=".5" stop-color="#FFB02E"/><stop offset="1" stop-color="#C97A0A"/></linearGradient></defs><path d="M65 46c20-4 26 26 8 40" fill="none" stroke="#C97A0A" stroke-width="6" stroke-linecap="round"/><path d="M40 44C28 44 16 40 7 27c5 17 18 28 33 28z" fill="url(#dg)"/><path d="M36 40c0 12 6 14 6 22 0 10-16 16-16 32 0 10 8 16 24 16s24-6 24-16c0-16-16-22-16-32 0-8 6-10 6-22z" fill="url(#dg)"/><path d="M36 40c2-14 26-14 28 0z" fill="#FFD25E"/><path d="M50 29V18" stroke="#C97A0A" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="14" r="4.5" fill="#FFD25E"/><path d="M41 62h18M31 84h38" stroke="#9A5A06" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>';
   SH.DALLAH = DALLAH;
+  /* أيقونة اللعبة: يبدّلها تطبيق الجوال (app.js)، والموقع يعرض الإيموجي */
+  const glyph = (g, size, cls) => (SH.glyph ? SH.glyph(g, size, cls) : g.emoji);
 
   const SCENE = '<svg class="scene" viewBox="0 0 600 330" role="img" aria-label="شبّة نار ودلّة قهوة في ليل البر"><path class="moon" d="M118 34a44 44 0 1 0 38 66 36 36 0 1 1-38-66z"/><path class="d3" d="M0 250c90-60 190-70 300-40s210 10 300-30v150H0z"/><path class="d1" d="M0 276c120-44 220-36 330-12s190 8 270-18v84H0z"/><g><path d="M455 262c-6-50-2-96 12-132" fill="none" stroke="#7A4A1A" stroke-width="9" stroke-linecap="round"/><path d="M467 132c-34-22-62-14-78 6 26-12 52-10 78-6zm0 0c-8-38-34-52-60-50 26 8 46 24 60 50zm0 0c18-34 48-40 72-30-28 2-52 12-72 30zm0 0c36-10 62 6 72 30-22-18-46-28-72-30zm0 0c-30 2-48 24-50 50 10-24 26-42 50-50z" fill="#12996A"/></g><g><path d="M40 268l74-86 74 86z" fill="#1B1730"/><path d="M114 182l-26 86h52z" fill="#D8343B"/><path d="M62 242h104M50 256h128" stroke="#FFF6E6" stroke-width="4" opacity=".85"/><path d="M114 182v-16" stroke="#FFF6E6" stroke-width="3"/></g><path class="d2" d="M0 300c150-34 300-30 600-8v38H0z"/><g><ellipse cx="300" cy="286" rx="70" ry="12" fill="#FF8A1F" opacity=".28"/><path d="M262 286l76-16M262 270l76 16" stroke="#6B3A12" stroke-width="11" stroke-linecap="round"/><path class="flame" d="M300 190c28 30 40 52 28 76-8 14-48 14-56 0-12-24 4-40 28-76z" fill="#E2343B"/><path class="flame f2" d="M300 214c18 22 26 36 18 52-6 10-30 10-36 0-8-16 2-28 18-52z" fill="#FF8A1F"/><path class="flame f3" d="M300 236c10 12 14 22 9 31-4 6-14 6-18 0-5-9 0-17 9-31z" fill="#FFE38F"/><circle class="spark" cx="306" cy="196" r="3"/><circle class="spark s2" cx="292" cy="204" r="2.4"/><circle class="spark s3" cx="314" cy="210" r="2"/></g><g transform="translate(372 196) scale(.82)"><path class="steam" d="M8 18c-8-8 6-12-2-22"/><path d="M65 46c20-4 26 26 8 40" fill="none" stroke="#C97A0A" stroke-width="6" stroke-linecap="round"/><path d="M40 44C28 44 16 40 7 27c5 17 18 28 33 28z" fill="#FFB02E"/><path d="M36 40c0 12 6 14 6 22 0 10-16 16-16 32 0 10 8 16 24 16s24-6 24-16c0-16-16-22-16-32 0-8 6-10 6-22z" fill="#FFB02E"/><path d="M36 40c2-14 26-14 28 0z" fill="#FFD25E"/><path d="M50 29V18" stroke="#C97A0A" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="14" r="4.5" fill="#FFD25E"/><path d="M41 62h18M31 84h38" stroke="#9A5A06" stroke-width="3" stroke-linecap="round" opacity=".55"/></g><g fill="#FFF6E6"><path d="M214 276h22l-3 16h-16z"/><path d="M240 282h18l-3 13h-12z" opacity=".9"/></g></svg>';
 
@@ -328,9 +330,11 @@
   let homeScroll = 0, filter = 'all';
 
   function setTheme(mode) {
-    document.documentElement.setAttribute('data-theme', mode); Store.set('theme', mode);
+    document.documentElement.setAttribute('data-theme', mode); Store.set('theme', mode); syncBars();
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = mode === 'dark' ? '#0F1128' : '#F7EDDC';
   }
+  /* تطبيق أندرويد: نلوّن أشرطة النظام على ثيم الموقع */
+  function syncBars() { try { window.ShabbahAndroid && window.ShabbahAndroid.theme && window.ShabbahAndroid.theme(currentTheme() === 'dark'); } catch (e) { /* تطبيق قديم */ } }
   function currentTheme() {
     return document.documentElement.getAttribute('data-theme') || (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   }
@@ -340,6 +344,7 @@
   }
 
   function mountHome(app) {
+    if (SH.app) return SH.appHome(app);
     const grid = h('div.grid');
     const drawGrid = () => {
       const list = SH.games.filter((g) => !g.hidden && (filter === 'all' || g.moods.includes(filter)));
@@ -425,14 +430,23 @@
     active.timers.forEach((t) => { clearTimeout(t); clearInterval(t); });
     active.cleanups.forEach((fn) => { try { fn(); } catch (e) { /* تجاهل */ } });
     active = null; wake(false);
-    document.querySelectorAll('.modal, .countdown, .confetti, .duel').forEach((n) => n.remove());
+    document.querySelectorAll('.modal, .countdown, .confetti, .duel, .react').forEach((n) => n.remove());
   }
 
   function mountGame(app, g) {
     const stage = h('div.stage');
+    let nav = null;
     const ctx = (active = {
       game: g, stage, timers: new Set(), cleanups: [], dirty: false,
-      show(node) { stage.replaceChildren(node); window.scrollTo(0, 0); return node; },
+      /* في التطبيق: شاشات التبويبات (أونلاين، المناسبات) فيها الشريط السفلي بدل الشريط العلوي */
+      tabs(name) {
+        if (!SH.app) return;
+        if (nav) nav.remove();
+        nav = name ? SH.tabbar(name) : null;
+        shell.classList.toggle('tabroot', !!name);
+        if (nav) shell.append(nav);
+      },
+      show(node) { ctx.tabs(null); stage.replaceChildren(node); window.scrollTo(0, 0); return node; },
       view(...kids) { return ctx.show(h('div.view', kids)); },
       timeout(fn, ms) { const t = setTimeout(() => { ctx.timers.delete(t); if (active === ctx) fn(); }, ms); ctx.timers.add(t); return t; },
       interval(fn, ms) { const t = setInterval(() => { if (active === ctx) fn(); }, ms); ctx.timers.add(t); return t; },
@@ -455,12 +469,12 @@
     let shown = g;
     const title = h('div.title');
     const shell = h('div.game');
-    ctx.setGame = (x) => { shown = x; shell.className = 'game dye-' + x.color; title.replaceChildren(h('span', { 'aria-hidden': 'true' }, x.emoji), gname(x)); };
+    ctx.setGame = (x) => { shown = x; shell.className = 'game dye-' + x.color; title.replaceChildren(h('span', { 'aria-hidden': 'true' }, glyph(x, 34)), gname(x)); };
     ctx.setGame(g);
 
     const help = () => {
       const m = modal([
-        h('h3', shown.emoji + ' ', gname(shown)),
+        h('h3', glyph(shown, 36), ' ', gname(shown)),
         h('ol.steps.dye-' + shown.color, shown.how.map((s) => h('li', s))),
         h('button.btn.btn-gold.btn-block', { onclick() { m.close(); } }, 'فهمت'),
       ]);
@@ -516,10 +530,12 @@
     };
     ctx.view(
       pre ? h('p.center', h('span.pill.gold', pre.kicker)) : null,
-      h('div.intro-hero', h('span.e', { 'aria-hidden': 'true' }, g.emoji), h('h1', gname(g)), h('p', g.tagline)),
-      h('div.card', h('h3', 'كيف نلعب؟'), h('ol.steps', g.how.map((s) => h('li', s)))),
+      h('div.intro-hero', SH.app ? glyph(g, 104) : h('span.e', { 'aria-hidden': 'true' }, g.emoji), h('h1', gname(g)), h('p', g.tagline)),
+      /* في التطبيق الإعدادات أول، و«كيف نلعب» مطويّة */
+      SH.app ? null : h('div.card', h('h3', 'كيف نلعب؟'), h('ol.steps', g.how.map((s) => h('li', s)))),
       pre && pre.note ? h('div.note', h('b', 'في البطولة: '), pre.note) : null,
       setup || fields.length ? h('div.card', setup ? setup.el : null, fields) : null,
+      SH.app ? h('details.card.how', h('summary', 'كيف نلعب؟'), h('ol.steps', g.how.map((s) => h('li', s)))) : null,
       h('div.sticky-cta', h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick: go }, spec.startLabel || 'ابدأ اللعب'))
     );
   }
@@ -535,6 +551,7 @@
     let place = 0;
     const ranked = rows.map((r, i) => { if (i > 0 && r.score < rows[i - 1].score) place = i; return { r, place, medal: medals[place] || String(place + 1) }; });
     const icon = spec.icon || (tie ? '🤝' : '🏆');
+    const crown = SH.app && icon === '🏆' ? SH.icon('trophy', 120) : icon;
     const kicker = spec.kicker || (tie ? 'تعادل! ما فيه غالب ولا مغلوب' : 'الفايز');
     const headline = spec.headline || (tie ? rows.filter((r) => r.score === top.score).map((r) => r.name).join(' و ') : top.name);
     const award = spec.award ? (typeof spec.award === 'function' ? spec.award(top, tie) : spec.award) : null;
@@ -550,7 +567,7 @@
     const share = () => { Sound.play('pop'); SH.share(card, cardBlob); };
     ctx.view(
       h('div.podium',
-        h('span.crown', { 'aria-hidden': 'true' }, icon),
+        h('span.crown', { 'aria-hidden': 'true' }, crown),
         h('p.eyebrow', kicker),
         h('div.who', headline),
         award ? h('span.award', award) : null),
@@ -591,10 +608,12 @@
     document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl';
     const t = Store.get('theme', null); if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
     window.addEventListener('hashchange', route);
+    syncBars();
+    if (window.matchMedia) { const mq = matchMedia('(prefers-color-scheme: light)'); if (mq.addEventListener) mq.addEventListener('change', syncBars); }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && active) wake(true); });
     route();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   };
 
-  Object.assign(SH, { paceSecs, paceOpt, dayNight, isDay, mine, h, rnd, pick, shuffle, clamp, Store, deck, Sound, buzz, confetti, toast, modal, confirm: confirmBox, seg, timer, scorebar, countdown, PALETTE, add(g) { SH.games.push(g); } });
+  Object.assign(SH, { SCENE, setTheme, paceSecs, paceOpt, dayNight, isDay, mine, h, rnd, pick, shuffle, clamp, Store, deck, Sound, buzz, confetti, toast, modal, confirm: confirmBox, seg, timer, scorebar, countdown, PALETTE, add(g) { SH.games.push(g); } });
 })();

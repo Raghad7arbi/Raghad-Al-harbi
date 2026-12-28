@@ -148,7 +148,7 @@
             h('div.spacer'), R.hostBtn(s.i + 1 < s.total ? 'السؤال التالي' : 'النتيجة', () => g.next(R)),
           ];
         }
-        return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, '🏆'), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => g.start(R))];
+        return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, SH.glyph({ id: 'finale', emoji: '🏆' }, 110)), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => g.start(R))];
       },
     };
     SH.onlineGame(g);
@@ -322,7 +322,7 @@
           h('div.note', h('b', mine ? (s.fooled ? `خدعت ${s.fooled}! +${s.fooled} ` : 'انكشفت! ') : my === s.k ? 'كفو، كشفتها! +2 ' : my == null ? 'ما لحقت تصوّت. ' : 'انخدعت! '), right.length ? 'كشفوها: ' + right.join('، ') : 'ولا أحد كشفها!'),
           R.board(s.scores), R.hostBtn(s.i + 1 < s.order.length ? 'اللي بعده' : 'النتيجة', () => lie.next(R))]);
       }
-      return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, '🏆'), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => lie.start(R))];
+      return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, SH.glyph({ id: 'finale', emoji: '🏆' }, 110)), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => lie.start(R))];
     },
   };
   SH.onlineGame(lie);

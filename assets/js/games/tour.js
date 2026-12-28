@@ -43,7 +43,7 @@
   function setup(ctx) {
     ctx.intro({
       setup: 'teams', min: 2, max: 4, startLabel: 'ابدأوا البطولة',
-      options: [{ key: 'games', label: 'ألعاب البطولة (اختاروا لعبتين أو أكثر)', multi: true, choices: ORDER.map((id) => [id, game(id).emoji + ' ' + game(id).name]), def: ['emoji', 'charades', 'guess', 'trivia'] }],
+      options: [{ key: 'games', label: 'ألعاب البطولة (اختاروا لعبتين أو أكثر)', multi: true, choices: ORDER.map((id) => [id, h('span.seg-g', SH.glyph(game(id), 26), ' ' + game(id).name)]), def: ['emoji', 'charades', 'guess', 'trivia'] }],
       validate(cfg) {
         const list = cfg.games.filter((id) => id !== 'duel' || cfg.teams.length === 2);
         if (list.length < 2) return cfg.games.includes('duel') && cfg.teams.length !== 2 ? 'مبارزة الصقر لفريقين بس. اختاروا لعبة ثانية معها' : 'اختاروا لعبتين على الأقل';
@@ -85,7 +85,7 @@
     const winners = done ? t.teams.filter((_, k) => done.scores[k] === best).map((x) => x.name) : [];
     return h('div' + (i === t.idx ? '.now' : done ? '.done' : ''),
       h('span.st', done ? '✓' : i === t.idx ? '▶' : String(i + 1)),
-      h('span.nm', g.emoji + ' ' + g.name, golden(t, i) ? h('small', '✨ ذهبية: نقاطها مضاعفة') : null),
+      h('span.nm', SH.glyph(g, 28), ' ' + g.name, golden(t, i) ? h('small', '✨ ذهبية: نقاطها مضاعفة') : null),
       done ? h('small', winners.length === 1 ? 'فاز ' + winners[0] : 'تعادل') : null);
   }));
 
@@ -98,7 +98,7 @@
     if (last) {
       const g = game(last.id);
       const order = t.teams.map((x, i) => i).sort((a, b) => last.scores[b] - last.scores[a]);
-      lastCard = h('div.card', h('h3', `نتيجة ${g.emoji} ${g.name}`),
+      lastCard = h('div.card', h('h3', 'نتيجة ', SH.glyph(g, 34), ' ' + g.name),
         h('div.rank', order.map((i, k) => h('div.rank-row', { style: { '--i': k, background: 'var(--surface2)', color: 'var(--ink)' } },
           h('span.n', h('i.tdot', { style: { background: t.teams[i].color } }), t.teams[i].name, h('small', 'نقاط اللعبة: ' + last.scores[i])),
           h('span.pill.gold', '+' + last.pts[i])))));
@@ -112,7 +112,7 @@
       h('div.spacer'),
       h('div.sticky-cta', over
         ? h('button.btn.btn-gold.btn-xl.btn-block', { type: 'button', onclick() { crown(ctx, t); } }, '🏆 التتويج')
-        : h('button.btn.btn-gold.btn-xl.btn-block', { type: 'button', onclick() { Sound.play('pop'); play(ctx, t); } }, `يلا: ${next.emoji} ${next.name}`)),
+        : h('button.btn.btn-gold.btn-xl.btn-block', { type: 'button', onclick() { Sound.play('pop'); play(ctx, t); } }, h('span.seg-g', 'يلا: ', SH.glyph(next, 32), ' ' + next.name))),
       !over && t.log.length ? h('button.btn.btn-ghost', { type: 'button', async onclick() { if (await SH.confirm('تنهون البطولة الحين وتتوّجون المتصدّر؟', 'ننهيها', 'نكمّل')) crown(ctx, t); } }, 'ننهي البطولة هنا') : null
     );
   }

@@ -84,15 +84,14 @@
         hero.replaceChildren(...SH.hafla.inviteHero(m.party)); enter.textContent = `ادخلوا ال${SH.hafla.noun(m.party)} 🎉`;
       }).catch(() => {});
     }
-    ctx.view(
-      hero,
-      h('div.card', h('div.field', h('span.label', 'الاسم اللي يطلع للباقين'), name)),
-      invited ? enter
-        : [h('div.card', h('div.field', h('span.label', 'عندكم رمز غرفة؟'), code,
-          h('button.btn.btn-primary.btn-block', { type: 'button', onclick() { go(false); } }, 'ادخل الغرفة'))),
-        h('button.btn.btn-gold.btn-xl.btn-block', { type: 'button', onclick() { go(true); } }, '＋ سوّ غرفة جديدة')],
-      status
-    );
+    const nameCard = h('div.card', h('div.field', h('span.label', 'الاسم اللي يطلع للباقين'), name));
+    const joinCard = h('div.card', h('div.field', h('span.label', 'عندكم رمز غرفة؟'), code,
+      h('button.btn.btn-primary.btn-block', { type: 'button', onclick() { go(false); } }, 'ادخل الغرفة')));
+    const create = h('button.btn.btn-gold.btn-xl.btn-block', { type: 'button', onclick() { go(true); } }, '＋ سوّ غرفة جديدة');
+    if (SH.app && !invited) hero.firstChild.replaceWith(SH.icon('tab-online', 96));
+    /* في التطبيق زر «سوّ غرفة» قبل خانة الرمز */
+    ctx.view(hero, nameCard, invited ? enter : SH.app ? [create, joinCard] : [joinCard, create], status);
+    if (!invited) ctx.tabs('online');
   }
 
   /* ---------- الغرفة ---------- */
@@ -228,7 +227,7 @@
     /* ترتيب النجوم اللي تجمّعت من الألعاب */
     const starBoard = () => { const st = R.stars, ids = Object.keys(st).filter((id) => players[id]); return ids.length ? board(st, null, ids) : null; };
     const gameTiles = (games) => { const n = here().length; return h('div.tiles', games.map((g) => h('button.pickt', { type: 'button', disabled: n < g.min, title: g.desc, onclick() { Sound.play('pop'); act(() => g.start(R)); } },
-      h('span.e', g.emoji), label(g), h('small', n < g.min ? `تحتاج ${g.min} لاعبين` : g.desc)))); };
+      h('span.e', SH.glyph(g, 54)), label(g), h('small', n < g.min ? `تحتاج ${g.min} لاعبين` : g.desc)))); };
     const paceCtl = () => (isHost() ? h('div.card', h('div.field', h('span.label', '⏱ وقت الألعاب'),
       SH.seg(SH.paceOpt.choices, R.pace, (v) => { net.update(base + '/meta', { pace: v }); }),
       h('p.muted.small', 'يطبّق على: مين فينا؟، لو خيّروك، كم تتوقع؟، دوّر الدلّة، وحقيقتين وكذبة.'))) : null);
@@ -258,10 +257,10 @@
       const hostHere = isOn(meta.host);
       /* اللي مو في الجولة يشوف شاشة انتظار، إلا في فقرات الحفلة (watch) فيتفرّج عليها */
       const body = !g ? (party && SH.hafla ? SH.hafla.lobby(R) : lobbyView())
-        : !playing() && !g.watch ? [h('div.pass', h('span', { style: { fontSize: '64px', lineHeight: '1.2' } }, g.emoji), h('div.big', 'اللعبة شغّالة'), h('p.muted', 'تدخلون مع الجولة الجاية. خلّوا الصفحة مفتوحة.'))]
+        : !playing() && !g.watch ? [h('div.pass', h('span', { style: { fontSize: '64px', lineHeight: '1.2' } }, SH.glyph(g, 100)), h('div.big', 'اللعبة شغّالة'), h('p.muted', 'تدخلون مع الجولة الجاية. خلّوا الصفحة مفتوحة.'))]
           : g.view(R);
       const tmp = h('div',
-        h('div.hud', party ? null : h('span.pill.gold', 'غرفة ' + code), g ? h('span.pill' + (party ? '.gold' : ''), g.emoji + ' ' + label(g)) : party ? h('span.pill.gold', '🎉 ال' + nn()) : null, h('span.pill', '👥 ' + here().length)),
+        h('div.hud', party ? null : h('span.pill.gold', 'غرفة ' + code), g ? h('span.pill' + (party ? '.gold' : ''), SH.glyph(g, 22), ' ' + label(g)) : party ? h('span.pill.gold', '🎉 ال' + nn()) : null, h('span.pill', '👥 ' + here().length)),
         conn ? null : h('div.note', h('b', 'انقطع الاتصال عندكم. '), 'نحاول نرجّعه، تأكدوا من النت.'),
         !conn || hostHere || isHost() ? null : h('div.note', 'المستضيف مو متصل الحين. ننتظر رجوعه…'),
         body,

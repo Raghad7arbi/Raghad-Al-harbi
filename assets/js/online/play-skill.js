@@ -84,7 +84,7 @@
           h('div.card', h('h3', 'نقاط الجولة'), R.board(Object.keys(s.pts || {}).reduce((o, id) => { o[id] = sum(s.pts[id]); return o; }, {}))),
           R.hostBtn(s.round < s.rounds ? 'اعتمد وكمّل' : 'اعتمد والنتيجة', () => letters.confirm(R))];
       }
-      return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, '🏆'), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => letters.start(R))];
+      return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, SH.glyph({ id: 'finale', emoji: '🏆' }, 110)), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => letters.start(R))];
     },
   };
   SH.onlineGame(letters);
@@ -121,7 +121,7 @@
     },
     view(R) {
       const s = R.state, ui = R.ui, me = R.me, open = s.open || {}, done = s.done || {};
-      if (s.step === 'end') return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, '🏆'), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => memory.start(R))];
+      if (s.step === 'end') return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, SH.glyph({ id: 'finale', emoji: '🏆' }, 110)), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => memory.start(R))];
       const mine = s.turn === me && s.step === 'turn' && ui.sent == null;
       const shown = R.mem.cards || {}, now = (R.mem.cards = {});
       return [
@@ -194,7 +194,7 @@
             h('span.n', R.nameOf(r.id)), h('span.v', r.t == null ? '—' : r.t < 0 ? 'استعجل ✋' : r.t + ' ms')))),
           R.board(s.scores)];
       }
-      return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, '🏆'), h('div.big', 'عين الصقر')), R.board(s.scores), h('div.spacer'), R.endButtons(() => duel.start(R))];
+      return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, SH.glyph({ id: 'finale', emoji: '🏆' }, 110)), h('div.big', 'عين الصقر')), R.board(s.scores), h('div.spacer'), R.endButtons(() => duel.start(R))];
     },
   };
   SH.onlineGame(duel);

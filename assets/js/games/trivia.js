@@ -99,6 +99,7 @@
         btns.forEach((b) => { if (b.dataset.v === right) b.classList.add('right'); else if (!b.classList.contains('wrong')) b.classList.add('dim'); });
         if (halfBtn) halfBtn.remove();
         Sound.play(good ? 'good' : 'bad'); buzz(good ? 30 : 140);
+        if (SH.react) SH.react(good, good ? 'كفو عليكم!' : 'يا خسارة!', good ? msg : 'الجواب: ' + right);
         after.append(
           h('div.note', h('b', msg + ' '), note || `الجواب: ${right}.`),
           h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() { Sound.play('pop'); next(); } }, 'التالي'));
@@ -151,6 +152,7 @@
         const gain = dbl ? base * 2 : base;
         if (ok) t.score += gain; else if (dbl) t.score -= base;
         Sound.play(ok ? 'good' : 'bad'); buzz(ok ? 30 : 140);
+        if (SH.react) SH.react(ok, ok ? 'كفو عليكم!' : 'يا خسارة!', ok ? `+${gain} لـ${t.name}` : '');
         scoreSlot.replaceChildren(SH.scorebar(teams, turn));
         after.replaceChildren(
           h('div.note', h('b', ok ? `كفو يا ${t.name}! +${gain} ` : 'ما ضبطت! '), 'الجواب: ' + answer),

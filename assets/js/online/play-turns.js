@@ -69,7 +69,7 @@
           return [h('div.turn', { style: { '--c': R.colorOf(s.actor) } }, h('p.eyebrow', 'خلص الوقت!'), h('div.who', actor), h('div.big', 'النقاط: ' + (s.count > 0 ? '+' : '') + s.count)),
             R.board(s.scores), h('div.spacer'), R.hostBtn(s.t + 1 < s.turns ? 'الدور الجاي' : 'النتيجة', () => g.next(R))];
         }
-        return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, '🏆'), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => g.start(R))];
+        return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, SH.glyph({ id: 'finale', emoji: '🏆' }, 110)), h('div.big', 'النتيجة')), R.board(s.scores), h('div.spacer'), R.endButtons(() => g.start(R))];
       },
     };
     SH.onlineGame(g);
@@ -155,7 +155,7 @@
         return [h('div.bomb-wrap.shake', h('div.boom', '💥'), h('div.big', 'انفجرت عند ' + R.nameOf(s.hit)), h('p.muted', out ? 'خلصت قلوبه وطلع من اللعبة 💀' : 'خسر قلب')),
           hearts(R, s), R.hostBtn(s.alive.length <= 1 ? 'النتيجة' : 'جولة جديدة', () => bomb.again(R))];
       }
-      return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, '🏆'), h('p.eyebrow', 'آخر واحد نجا'), h('div.huge', { style: { fontSize: 'clamp(44px, 13vw, 76px)', color: 'var(--accent)' } }, R.nameOf(s.alive[0]))),
+      return [h('div.center', h('span', { style: { fontSize: '70px', lineHeight: '1.2' } }, SH.glyph({ id: 'finale', emoji: '🏆' }, 110)), h('p.eyebrow', 'آخر واحد نجا'), h('div.huge', { style: { fontSize: 'clamp(44px, 13vw, 76px)', color: 'var(--accent)' } }, R.nameOf(s.alive[0]))),
         hearts(R, s), h('div.spacer'), R.endButtons(() => bomb.start(R))];
     },
   };
