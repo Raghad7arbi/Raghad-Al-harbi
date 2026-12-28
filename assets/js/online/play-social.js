@@ -48,12 +48,21 @@
       if (s.step === 'reveal') {
         if (!sec) return [h('div.pass', h('div.big', 'جاري توزيع السوالف…'))];
         const spy = !!sec.spy;
-        const card = h('button.secret' + (ui.open ? '.open' + (spy ? '.spy' : '') : ''), { type: 'button', onclick() { if (!ui.open) { ui.open = true; Sound.play(spy ? 'bad' : 'reveal'); buzz(spy ? [80, 50, 80] : 30); R.render(); } } },
-          ui.open
-            ? (spy ? [h('span', { style: { fontSize: '64px', lineHeight: '1.2' } }, '🕵️'), h('div.big', 'أنت الدخيل!'), h('p', `ما تعرف السالفة. كل اللي تعرفه إنها من «${s.cat[1]}».`)]
-              : [h('p', 'السالفة هي'), h('div.huge', { style: { fontSize: 'clamp(44px, 13vw, 76px)' } }, sec.w), h('p.small', `${s.cat[0]} ${s.cat[1]}`)])
-            : [h('span', { style: { fontSize: '56px', lineHeight: '1.2' } }, '👆'), h('span', 'اضغط عشان تشوف سالفتك')]);
-        return [card, ui.sent ? R.waiting('ننتظر الباقين يشوفون') : ui.open ? h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() { R.send('ok'); } }, 'شفتها ✓') : null,
+        const front = () => [h('span', { style: { fontSize: '56px', lineHeight: '1.2' } }, '👆'), h('span', SH.holdCard ? 'اضغط وامسك عشان تشوف' : 'اضغط عشان تشوف سالفتك'), SH.holdCard ? h('small', 'ولما تفك إصبعك تختفي') : null].filter(Boolean);
+        const back = () => (spy ? [h('span', { style: { fontSize: '64px', lineHeight: '1.2' } }, '🕵️'), h('div.big', 'أنت الدخيل!'), h('p', `ما تعرف السالفة. كل اللي تعرفه إنها من «${s.cat[1]}».`)]
+          : [h('p', 'السالفة هي'), h('div.huge', { style: { fontSize: 'clamp(44px, 13vw, 76px)' } }, sec.w), h('p.small', `${s.cat[0]} ${s.cat[1]}`)]);
+        const open = () => { card.classList.add('open'); if (spy) card.classList.add('spy'); card.replaceChildren(...back()); };
+        const ok = h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', hidden: !ui.open, onclick() { R.send('ok'); } }, 'شفتها ✓');
+        const card = h('button.secret', { type: 'button' });
+        /* في التطبيق تبان طول ما الإصبع عليها، وفي الموقع ضغطة تفتحها. ونفس الصوت للدخيل وغيره */
+        if (SH.holdCard) {
+          card.append(...front());
+          SH.holdCard(card, { show: open, hide() { card.classList.remove('open', 'spy'); card.replaceChildren(...front()); ui.open = true; ok.hidden = !!ui.sent; } });
+        } else {
+          if (ui.open) open(); else card.append(...front());
+          card.addEventListener('click', () => { if (!ui.open) { ui.open = true; Sound.play('flip'); buzz(30); R.render(); } });
+        }
+        return [card, ui.sent ? R.waiting('ننتظر الباقين يشوفون') : ok,
           ui.sent ? R.hostBtn('نبدأ النقاش الحين', () => outsider.toDiscuss(R), '.btn-ghost') : null];
       }
       if (s.step === 'discuss') {

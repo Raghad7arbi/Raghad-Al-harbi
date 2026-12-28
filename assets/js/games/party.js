@@ -32,7 +32,7 @@
       const t0 = performance.now();
       let count = 0;
       const countEl = h('b', '0');
-      const wrap = h('div.bomb-wrap.danger-bg', h('div.bomb', '💣'));
+      const wrap = h('div.bomb-wrap.danger-bg', h('div.bomb', SH.app ? [SH.icon('bomb', 230), h('i.spark')] : '💣'));
       const view = ctx.view(
         h('div.prompt', { style: { minHeight: '0', padding: '14px 16px 36px' } }, h('span.tag', 'قولوا'), prompt),
         wrap,
@@ -50,7 +50,7 @@
 
     function boom(view) {
       Sound.play('boom'); buzz([300, 80, 300]);
-      view.replaceChildren(h('div.bomb-wrap.shake', h('div.boom', '💥'), h('div.huge', 'بووووم!')));
+      view.replaceChildren(h('div.bomb-wrap.shake', h('div.boom' + (SH.app ? '.drawn' : ''), SH.app ? SH.icon('bomb', 250) : '💥'), h('div.huge', 'بووووم!')));
       ctx.timeout(() => {
         ctx.view(
           h('div.center', h('span', { style: { fontSize: '64px', lineHeight: '1.2' } }, '💥'), h('div.big', 'عند مين انفجرت؟')),

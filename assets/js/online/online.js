@@ -84,13 +84,15 @@
         hero.replaceChildren(...SH.hafla.inviteHero(m.party)); enter.textContent = `ادخلوا ال${SH.hafla.noun(m.party)} 🎉`;
       }).catch(() => {});
     }
-    const nameCard = h('div.card', h('div.field', h('span.label', 'الاسم اللي يطلع للباقين'), name));
+    const faceSlot = h('button.face-btn', { type: 'button', 'aria-label': 'اختاروا شخصيتكم', onclick() { SH.pickFace(Store.get('myface', 'shmagh'), (id) => { Store.set('myface', id); faceSlot.replaceChildren(SH.avatar(id, 44)); }); } }, SH.avatar(Store.get('myface', 'shmagh'), 44));
+    const nameCard = h('div.card', h('div.field', h('span.label', 'اسمكم وشخصيتكم'), h('div.name-row', faceSlot, name)));
+    const tvLink = h('a.btn.btn-ghost.btn-block', { href: '#tv', onclick() { Sound.play('tap'); } }, 'هذا الجهاز شاشة تلفزيون');
     const joinCard = h('div.card', h('div.field', h('span.label', 'عندكم رمز غرفة؟'), code,
       h('button.btn.btn-primary.btn-block', { type: 'button', onclick() { go(false); } }, 'ادخل الغرفة')));
     const create = h('button.btn.btn-gold.btn-xl.btn-block', { type: 'button', onclick() { go(true); } }, '＋ سوّ غرفة جديدة');
     if (SH.app && !invited) hero.firstChild.replaceWith(SH.icon('tab-online', 96));
     /* في التطبيق زر «سوّ غرفة» قبل خانة الرمز */
-    ctx.view(hero, nameCard, invited ? enter : SH.app ? [create, joinCard] : [joinCard, create], status);
+    ctx.view(hero, nameCard, invited ? enter : SH.app ? [create, joinCard] : [joinCard, create], status, invited ? null : tvLink);
     if (!invited) ctx.tabs('online');
   }
 
@@ -108,7 +110,7 @@
     const before = (await net.get(base + '/players')) || {};
     const old = before[me];
     try {
-      await net.set(`${base}/players/${me}`, { name: myName, c: old ? old.c : Object.keys(before).length % PALETTE.length, at: old ? old.at : net.now(), on: true });
+      await net.set(`${base}/players/${me}`, { name: myName, f: Store.get('myface', 'shmagh'), c: old ? old.c : Object.keys(before).length % PALETTE.length, at: old ? old.at : net.now(), on: true });
     } catch (e) { throw new Error(key ? 'badkey' : 'net'); }
     /* ما نبدّل الشاشة إلا بعد نجاح الدخول، عشان لو انرفض تبقى شاشة الدخول قدامه */
     ctx.show(box); ctx.dirty = true;
@@ -169,7 +171,7 @@
     const waiting = (text) => h('p.muted.center', text + (state.got != null ? ` (${state.got} من ${active().length})` : ''));
     const board = (scores, sub, ids) => {
       const rows = (ids || who()).map((id) => ({ id, s: (scores && scores[id]) || 0 })).sort((a, b) => b.s - a.s);
-      return h('div.rank', rows.map((r, i) => h('div.rank-row', { style: { '--i': i } }, h('span.m', String(i + 1)), h('span.n', h('i.tdot', { style: { background: colorOf(r.id) } }), nameOf(r.id), sub && sub[r.id] ? h('small', sub[r.id]) : null), h('span.s', String(r.s)))));
+      return h('div.rank', rows.map((r, i) => h('div.rank-row', { style: { '--i': i } }, h('span.m', String(i + 1)), h('span.n', SH.avatar(players[r.id] && players[r.id].f, 32, 'inline'), nameOf(r.id), sub && sub[r.id] ? h('small', sub[r.id]) : null), h('span.s', String(r.s)))));
     };
     const pickPlayer = (ids) => h('div.votes-grid', ids.map((id) => h('button.vote', { type: 'button', style: { '--c': colorOf(id) }, onclick() { send(id); } }, nameOf(id))));
     const endButtons = (again) => (isHost() ? h('div.row',
@@ -236,9 +238,16 @@
       const n = here().length, stars = starBoard();
       return [
         h('div.center', h('p.eyebrow', 'رمز الغرفة'), h('div.room-code', code), h('button.btn.btn-sm.btn-ghost', { type: 'button', onclick: invite }, '📤 أرسلوا الدعوة')),
-        h('div.card', h('h3', `الموجودين (${n})`), h('div.scores', list().map((p) => h('div.score' + (p.on === false ? '.out' : ''), { style: { '--c': PALETTE[p.c % PALETTE.length] } }, h('i'), h('span', p.name + (p.id === meta.host ? ' 👑' : '') + (p.id === me ? ' (أنت)' : '')))))),
+        h('div.card', h('h3', `الموجودين (${n})`), h('div.scores', list().map((p) => h('div.score' + (p.on === false ? '.out' : ''), { style: { '--c': PALETTE[p.c % PALETTE.length] } }, SH.avatar(p.f, 30), h('span', p.name + (p.id === meta.host ? ' 👑' : '') + (p.id === me ? ' (أنت)' : '')))))),
         stars ? h('div', { style: { display: 'grid', gap: '8px' } }, h('p.label', { style: { margin: '0' } }, '⭐ نجوم الغرفة'), stars) : null,
         paceCtl(),
+        isHost() ? h('details.card.how', h('summary', 'شاشة التلفزيون'),
+          h('p.muted', `على التلفزيون أو اللابتوب افتحوا شبّة ← أونلاين ← «شاشة تلفزيون»${key ? '، أو افتحوا هذا الرابط.' : ' واكتبوا الرمز ' + code + '.'}`),
+          h('button.btn.btn-sm.btn-block', { type: 'button', onclick: async () => {
+            Sound.play('pop'); const url = SH.tvLink(code, key);
+            try { if (navigator.share) { await navigator.share({ title: 'شاشة شبّة', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+            try { await navigator.clipboard.writeText(url); SH.toast('انسخ الرابط'); } catch (e) { SH.toast('ما قدرنا ننسخ الرابط'); }
+          } }, 'أرسلوا رابط التلفزيون')) : null,
         isHost()
           ? h('div', { style: { display: 'grid', gap: '10px' } }, h('p.label', { style: { margin: '0' } }, 'اختاروا اللعبة'), gameTiles(SH.onlineGames.filter(offered)))
           : h('p.muted.center', 'ننتظر المستضيف يختار اللعبة…'),

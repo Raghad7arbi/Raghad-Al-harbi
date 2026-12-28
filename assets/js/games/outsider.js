@@ -23,15 +23,21 @@
     function secret(i) {
       const isSpy = i === spy;
       const nextBtn = h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', hidden: true, onclick() { Sound.play('pop'); i + 1 < n ? reveal(i + 1) : discuss(); } }, i + 1 < n ? 'خبّيتها، اللي بعدي' : 'الكل شاف، نبدأ');
-      const card = h('button.secret', { type: 'button', onclick() {
-        if (card.classList.contains('open')) return;
+      const front = () => [h('span', { style: { fontSize: '56px', lineHeight: '1.2' } }, '👆'), h('span', SH.holdCard ? 'اضغط وامسك عشان تشوف' : 'اضغط عشان تشوف سالفتك'), SH.holdCard ? h('small', 'ولما تفك إصبعك تختفي') : null];
+      const open = () => {
         card.classList.add('open'); if (isSpy) card.classList.add('spy');
-        Sound.play(isSpy ? 'bad' : 'reveal'); buzz(isSpy ? [80, 50, 80] : 30);
         card.replaceChildren(...(isSpy
           ? [h('span', { style: { fontSize: '64px', lineHeight: '1.2' } }, '🕵️'), h('div.big', 'أنت الدخيل!'), h('p', `ما تعرف السالفة. كل اللي تعرفه إنها من «${cat[2]}».`), h('p.small', 'اسمع زين، جاوب بثقة، وحاول ما تنكشف.')]
           : [h('p', 'السالفة هي'), h('div.huge', { style: { fontSize: 'clamp(44px, 13vw, 76px)' } }, word), h('p.small', `${cat[1]} ${cat[2]} · لا تقولها بصوت عالي`)]));
-        nextBtn.hidden = false;
-      } }, h('span', { style: { fontSize: '56px', lineHeight: '1.2' } }, '👆'), h('span', 'اضغط عشان تشوف سالفتك'));
+      };
+      const card = h('button.secret', { type: 'button' });
+      card.append(...front().filter(Boolean));
+      if (SH.holdCard) {
+        SH.holdCard(card, { show: open, hide() { card.classList.remove('open', 'spy'); card.replaceChildren(...front().filter(Boolean)); nextBtn.hidden = false; } });
+      } else {
+        /* نفس الصوت للدخيل وغيره، عشان اللي جنبه ما يعرف من الصوت */
+        card.addEventListener('click', () => { if (card.classList.contains('open')) return; open(); Sound.play('flip'); buzz(30); nextBtn.hidden = false; });
+      }
       ctx.view(h('div.turn', { style: { '--c': players[i].color } }, h('div.who', { style: { fontSize: '30px' } }, players[i].name)), card, nextBtn);
     }
 
@@ -60,7 +66,7 @@
       ctx.pass(players[i].name, () => {
         ctx.view(
           h('div.turn', { style: { '--c': players[i].color } }, h('p.eyebrow', 'تصويت ' + players[i].name), h('div.big', 'مين تشكّ إنه الدخيل؟')),
-          h('div.votes-grid', players.map((p, j) => (j === i ? null : h('button.vote', { type: 'button', style: { '--c': p.color }, onclick() { Sound.play('pop'); votes[i] = j; i + 1 < n ? vote(i + 1) : tally(); } }, p.name))))
+          h('div.votes-grid', players.map((p, j) => (j === i ? null : h('button.vote', { type: 'button', style: { '--c': p.color }, onclick() { Sound.play('pop'); votes[i] = j; i + 1 < n ? vote(i + 1) : tally(); } }, SH.face ? SH.face(p.name, 36) : null, p.name))))
         );
       }, { kicker: 'تصويت سرّي، عطوا الجوال لـ', color: players[i].color, btn: 'أنا ' + players[i].name });
     }

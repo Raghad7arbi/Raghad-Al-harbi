@@ -10,6 +10,8 @@
   const ALIAS = { knows: 'trivia', fieldq: 'trivia', ages: 'guess', lie: 'outsider', wishes: 'honor', thanks: 'honor', reveal: 'baby', finale: 'trophy', online: 'tab-online', hafla: 'tab-events', tour: 'trophy' };
   SH.iconSrc = (id) => `assets/icons/shabbah/${id}.svg`;
   SH.icon = (id, size, cls) => h('img.sk' + (cls ? '.' + cls : ''), { src: SH.iconSrc(id), alt: '', draggable: false, width: size, height: size, style: { width: size + 'px', height: size + 'px' } });
+  /* رسمة اللعبة دايماً ستيكر (لشاشة التلفزيون حتى لو فتحت من المتصفح) */
+  SH.art = (g, size) => { const k = ALIAS[g.id] || g.id; return ICONS.includes(k) ? SH.icon(k, size) : g.emoji; };
   /* أيقونة اللعبة في التطبيق، والإيموجي في الموقع (أو لو ما لها أيقونة) */
   SH.glyph = (g, size = 40, cls) => { const k = ALIAS[g.id] || g.id; return SH.app && ICONS.includes(k) ? SH.icon(k, size, cls) : g.emoji; };
 
@@ -35,6 +37,7 @@
       h('h3', 'الإعدادات'),
       h('button.btn.btn-block', { type: 'button', onclick() { m.close(); location.hash = '#mine'; } }, 'أسئلة العائلة'),
       theme, sound,
+      SH.bigButton ? SH.bigButton() : null,
       h('button.btn.btn-primary.btn-block', { type: 'button', onclick() { m.close(); } }, 'تم'),
     ]);
   }
@@ -60,10 +63,11 @@
         h('header.ah-head',
           h('div.ah-scene', { html: SH.SCENE }),
           h('div.ah-title', h('h1', 'شبّة'), h('span', 'ألعاب الجَمعة السعودية')),
+          SH.crewButton ? SH.crewButton() : null,
           h('button.ah-gear', { type: 'button', 'aria-label': 'الإعدادات', html: gear, onclick() { Sound.play('tap'); settings(); } })),
         h('div.sadu', { role: 'presentation' }),
         h('div.ah-actions',
-          h('button.ah-quick', { type: 'button', onclick() { const l = shown(); Sound.play('good'); location.hash = '#' + SH.pick(l.length ? l : games).id; } }, SH.icon('dice', 36), 'العبوا الحين'),
+          h('button.ah-quick', { type: 'button', onclick() { if (SH.whatToPlay) { Sound.play('pop'); SH.whatToPlay(); return; } const l = shown(); Sound.play('good'); location.hash = '#' + SH.pick(l.length ? l : games).id; } }, SH.icon('dice', 36), 'وش نلعب؟'),
           h('a.ah-tour', { href: '#tour', onclick() { Sound.play('pop'); } }, SH.icon('trophy', 32), live ? 'كمّلوا' : 'بطولة')),
         chips,
         scroller),

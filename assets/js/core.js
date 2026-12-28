@@ -219,6 +219,7 @@
       },
       stop() { if (id != null) { ctx.clear(id); id = null; } return api; },
     };
+    if (SH.liveTimer) SH.liveTimer(el, !!opts.large);
     paint();
     return api;
   }
@@ -254,7 +255,7 @@
     const list = h('div.names'); const count = h('b', String(n));
     const draw = () => {
       count.textContent = String(n);
-      list.replaceChildren(...Array.from({ length: n }, (_, i) => h('div.name-row', { style: { '--c': PALETTE[i] } }, h('span.dot'),
+      list.replaceChildren(...Array.from({ length: n }, (_, i) => h('div.name-row', { style: { '--c': PALETTE[i] } }, SH.app && SH.faceBtn ? SH.faceBtn('t', i) : h('span.dot'),
         h('input', { id: 'team-name-' + i, type: 'text', maxLength: 16, value: names[i] || '', placeholder: TEAM_NAMES[i], 'aria-label': 'اسم الفريق ' + (i + 1), oninput(e) { names[i] = e.target.value; } }))));
     };
     draw();
@@ -266,31 +267,48 @@
       el,
       value() {
         Store.set('teams', { n, names });
+        if (SH.remember) SH.remember('t', Array.from({ length: n }, (_, i) => (names[i] || '').trim() || TEAM_NAMES[i]));
         return Array.from({ length: n }, (_, i) => ({ name: (names[i] || '').trim() || TEAM_NAMES[i], color: PALETTE[i], score: 0 }));
       },
     };
   }
 
-  function playerSetup(min, max, label) {
+  function playerSetup(min, max, label, editing) {
     let names = Store.get('players', []).slice(0, max);
-    while (names.length < Math.max(min, Math.min(4, max))) names.push('');
+    /* في التطبيق: لو «الجلسة» مسجّلة، ناخذ الأسماء الموجودة بدون خانات فاضية */
+    const crew = names.filter((s) => s.trim());
+    const known = SH.app && crew.length >= min;
+    if (known) names = crew;
+    while (names.length < (known ? min : Math.max(min, Math.min(4, max)))) names.push('');
     const list = h('div.names');
     const addBtn = h('button.btn.btn-sm.btn-ghost', { type: 'button', onclick() { if (names.length < max) { names.push(''); Sound.play('pop'); draw(true); } } }, '＋ لاعب');
     const draw = (focusLast) => {
-      list.replaceChildren(...names.map((nm, i) => h('div.name-row', { style: { '--c': PALETTE[i % PALETTE.length] } }, h('span.dot'),
+      list.replaceChildren(...names.map((nm, i) => h('div.name-row', { style: { '--c': PALETTE[i % PALETTE.length] } }, SH.app && SH.faceBtn ? SH.faceBtn('p', i) : h('span.dot'),
         h('input', { id: 'player-name-' + i, type: 'text', maxLength: 14, value: nm, placeholder: 'لاعب ' + (i + 1), 'aria-label': 'اسم اللاعب ' + (i + 1), oninput(e) { names[i] = e.target.value; } }),
         names.length > min ? h('button.x', { type: 'button', 'aria-label': 'حذف', onclick() { names.splice(i, 1); Sound.play('tap'); draw(); } }, '✕') : null)));
       addBtn.hidden = names.length >= max;
       if (focusLast) { const inp = list.lastElementChild && list.lastElementChild.querySelector('input'); inp && inp.focus(); }
     };
     draw();
-    const el = h('div.field', h('span.label', label || (min === max ? 'أسماء اللاعبين' : `اللاعبين (${min} إلى ${max})`)), list, min === max ? null : addBtn);
+    const editor = h('div.field', h('span.label', label || (min === max ? 'أسماء اللاعبين' : `اللاعبين (${min} إلى ${max})`)), list, min === max ? null : addBtn);
+    let el = editor;
+    if (known && !editing && SH.faceAt) {
+      /* الجلسة مسجّلة: نعرضها مختصرة، وزر «عدّلوا» يفتح الخانات */
+      editor.hidden = true;
+      const chips = h('div.field', h('div.row', { style: { justifyContent: 'space-between' } }, h('span.label', { style: { margin: 0 } }, `جلستكم (${names.length})`),
+        h('button.btn.btn-sm.btn-ghost', { type: 'button', style: { flex: 'none' }, onclick() { Sound.play('tap'); chips.hidden = true; editor.hidden = false; } }, 'عدّلوا')),
+        h('div.crew-chips', names.map((nm, i) => h('span', SH.avatar(SH.faceAt('p', i), 44), h('small', nm)))));
+      el = h('div', chips, editor);
+    }
     return {
       el,
-      value() {
+      value(keepBlank) {
         const prev = Store.get('players', []);
-        Store.set('players', names.map((s) => s.trim()).concat(prev.length > max ? prev.slice(max) : []));
-        return names.map((s, i) => ({ name: s.trim() || 'لاعب ' + (i + 1), color: PALETTE[i % PALETTE.length], score: 0 }));
+        const clean = names.map((s) => s.trim());
+        Store.set('players', keepBlank ? clean.filter(Boolean) : clean.concat(prev.length > max ? prev.slice(max) : []));
+        const out = clean.map((s, i) => s || 'لاعب ' + (i + 1));
+        if (SH.remember) SH.remember('p', out);
+        return out.map((name, i) => ({ name, color: PALETTE[i % PALETTE.length], score: 0 }));
       },
     };
   }
@@ -453,7 +471,7 @@
     const help = () => {
       const m = modal([
         h('h3', glyph(shown, 36), ' ', gname(shown)),
-        h('ol.steps.dye-' + shown.color, shown.how.map((s) => h('li', s))),
+        SH.howList ? h('div.dye-' + shown.color, SH.howList(shown)) : h('ol.steps.dye-' + shown.color, shown.how.map((s) => h('li', s))),
         h('button.btn.btn-gold.btn-block', { onclick() { m.close(); } }, 'فهمت'),
       ]);
     };
@@ -513,7 +531,7 @@
       SH.app ? null : h('div.card', h('h3', 'كيف نلعب؟'), h('ol.steps', g.how.map((s) => h('li', s)))),
       pre && pre.note ? h('div.note', h('b', 'في البطولة: '), pre.note) : null,
       setup || fields.length ? h('div.card', setup ? setup.el : null, fields) : null,
-      SH.app ? h('details.card.how', h('summary', 'كيف نلعب؟'), h('ol.steps', g.how.map((s) => h('li', s)))) : null,
+      SH.app ? h('details.card.how', h('summary', 'كيف نلعب؟'), SH.howList ? SH.howList(g) : h('ol.steps', g.how.map((s) => h('li', s)))) : null,
       h('div.sticky-cta', h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick: go }, spec.startLabel || 'ابدأ اللعب'))
     );
   }
@@ -549,7 +567,7 @@
         h('p.eyebrow', kicker),
         h('div.who', headline),
         award ? h('span.award', award) : null),
-      listed ? h('div.rank', ranked.map((x, i) => h('div.rank-row', { style: { '--i': i } }, h('span.m', x.medal), h('span.n', x.r.name, x.r.sub ? h('small', x.r.sub) : null), h('span.s', String(x.r.score) + (spec.unit ? ' ' + spec.unit : ''))))) : null,
+      listed ? h('div.rank', ranked.map((x, i) => h('div.rank-row', { style: { '--i': i } }, h('span.m', x.medal), h('span.n', SH.face ? SH.face(x.r.name, 34) : null, x.r.name, x.r.sub ? h('small', x.r.sub) : null), h('span.s', String(x.r.score) + (spec.unit ? ' ' + spec.unit : ''))))) : null,
       spec.extra || null,
       h('div.spacer'),
       SH.share ? h('button.btn.btn-gold.btn-block', { type: 'button', onclick: share }, '📤 شاركوا النتيجة') : null,
@@ -560,6 +578,7 @@
   }
 
   function pass(ctx, name, cb, o = {}) {
+    if (SH.passView) { ctx.show(SH.passView(name, cb, o)); return; }
     ctx.show(h('div.view', h('div.pass',
       h('span.phone', { 'aria-hidden': 'true' }, '📱'),
       h('p.eyebrow', o.kicker || 'عطوا الجوال لـ'),
@@ -593,5 +612,5 @@
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   };
 
-  Object.assign(SH, { SCENE, setTheme, paceSecs, paceOpt, dayNight, isDay, mine, h, rnd, pick, shuffle, clamp, Store, deck, Sound, buzz, confetti, toast, modal, confirm: confirmBox, seg, timer, scorebar, countdown, PALETTE, add(g) { SH.games.push(g); } });
+  Object.assign(SH, { SCENE, setTheme, paceSecs, paceOpt, dayNight, isDay, mine, h, rnd, pick, shuffle, clamp, Store, deck, Sound, buzz, confetti, toast, modal, confirm: confirmBox, seg, timer, playerSetup, scorebar, countdown, PALETTE, add(g) { SH.games.push(g); } });
 })();
