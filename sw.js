@@ -1,9 +1,9 @@
 /* شبّة — عامل الخدمة: يخزّن الملفات عشان الموقع يشتغل بدون نت */
-const CACHE = 'shabbah-v21';
+const CACHE = 'shabbah-v22';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/css/style.css',
-  'assets/js/sounds.js', 'assets/js/experience.js', 'assets/js/online/tv.js', 'assets/vendor/qrcode.js', 'assets/css/experience.css',
+  'assets/js/sounds.js', 'assets/js/experience.js', 'assets/js/season.js', 'assets/css/season.css', 'assets/icons/season/fanoos.svg', 'assets/icons/season/eidiya.svg', 'assets/js/online/tv.js', 'assets/vendor/qrcode.js', 'assets/css/experience.css',
   'assets/icons/faces/shmagh.svg', 'assets/icons/faces/ghutra.svg', 'assets/icons/faces/sheila.svg', 'assets/icons/faces/dafair.svg', 'assets/icons/faces/jadd.svg', 'assets/icons/faces/jadda.svg', 'assets/icons/faces/kid.svg', 'assets/icons/faces/saqr.svg', 'assets/icons/faces/jamal.svg', 'assets/icons/faces/finjan.svg',
   'assets/js/core.js', 'assets/js/share.js', 'assets/js/app.js', 'assets/css/app.css', 'assets/js/engines.js',
   'assets/js/data/trivia.js', 'assets/js/data/quiz.js', 'assets/js/data/words.js', 'assets/js/data/social.js',

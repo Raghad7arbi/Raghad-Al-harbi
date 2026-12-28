@@ -569,6 +569,7 @@
         award ? h('span.award', award) : null),
       listed ? h('div.rank', ranked.map((x, i) => h('div.rank-row', { style: { '--i': i } }, h('span.m', x.medal), h('span.n', SH.face ? SH.face(x.r.name, 34) : null, x.r.name, x.r.sub ? h('small', x.r.sub) : null), h('span.s', String(x.r.score) + (spec.unit ? ' ' + spec.unit : ''))))) : null,
       spec.extra || null,
+      SH.season && !tie && !spec.headline ? SH.season.eidiya(top.name) : null,
       h('div.spacer'),
       SH.share ? h('button.btn.btn-gold.btn-block', { type: 'button', onclick: share }, '📤 شاركوا النتيجة') : null,
       h('div.row',
