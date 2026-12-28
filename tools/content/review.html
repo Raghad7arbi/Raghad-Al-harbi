@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مراجعة محتوى شبّة</title>
+<meta name="claude:search" content="A review sheet for the questions, proverbs and words of an Arabic party game. The reviewer pages through short cards, marks the ones to delete or change, and everything else counts as approved. Right-to-left, navy and gold, made for a phone.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#12132E;--card:#1E2050;--card2:#2A2D66;--text:#FFF6E6;--muted:#B9B5E0;--gold:#FFC83D;--on-gold:#33230A;--ok:#2FD08A;--no:#FF6B77;--edit:#6FB1FF}
+@media (prefers-color-scheme:light){:root{--bg:#F7EDDC;--card:#FFFDF7;--card2:#F0E3C8;--text:#221C36;--muted:#665E7E;--gold:#B87900;--on-gold:#fff;--ok:#0C8A53;--no:#C7323F;--edit:#1C64B4}}
+:root[data-theme="dark"]{--bg:#12132E;--card:#1E2050;--card2:#2A2D66;--text:#FFF6E6;--muted:#B9B5E0;--gold:#FFC83D;--on-gold:#33230A;--ok:#2FD08A;--no:#FF6B77;--edit:#6FB1FF}
+:root[data-theme="light"]{--bg:#F7EDDC;--card:#FFFDF7;--card2:#F0E3C8;--text:#221C36;--muted:#665E7E;--gold:#B87900;--on-gold:#fff;--ok:#0C8A53;--no:#C7323F;--edit:#1C64B4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Readex Pro",system-ui,sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:620px;margin:0 auto;padding:12px 14px 110px}
+h1{font-family:Lalezar,"Readex Pro",sans-serif;font-weight:400;font-size:30px;margin:0;color:var(--gold);line-height:1.3}
+p{margin:0}.muted{color:var(--muted);font-size:14px}
+button{font:inherit;color:inherit;border:0;background:var(--card2);border-radius:14px;padding:9px 14px;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--edit);outline-offset:2px}
+.bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;margin:8px 0 2px}.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 8px}.tabs button[aria-pressed="true"]{background:var(--gold);color:var(--on-gold);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.chips button{flex:none;font-size:14px;border-radius:99px}.chips button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--gold);font-weight:700}.chips small{color:var(--muted);margin-right:6px}
+h2{font-size:17px;margin:14px 0 2px}
+.card{background:var(--card);border-radius:18px;padding:12px 14px;margin-top:10px;border:2px solid transparent}
+.card.no{border-color:var(--no)}.card.no .body{opacity:.45;text-decoration:line-through}.card.edit{border-color:var(--edit)}
+.main{font-weight:700;font-size:17px}.ans{color:var(--ok);font-weight:700}.wrong{color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:0 9px;margin-left:6px;background:var(--card2)}.tag.check{background:var(--gold);color:var(--on-gold)}
+.acts{display:flex;gap:8px;margin-top:8px;justify-content:flex-end}.acts button{font-size:14px;padding:5px 14px}
+.acts .x[aria-pressed="true"]{background:var(--no);color:#fff}.acts .e[aria-pressed="true"]{background:var(--edit);color:#fff}
+textarea{width:100%;margin-top:8px;min-height:62px;border-radius:12px;border:1px solid var(--card2);background:var(--bg);color:var(--text);font:inherit;padding:8px 10px;resize:vertical}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.words button{background:var(--card)}.words button[aria-pressed="true"]{background:var(--no);color:#fff;text-decoration:line-through}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--card2);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+.foot>div{max-width:592px;margin:0 auto;display:flex;gap:8px;align-items:center}.foot .next{flex:1;background:var(--gold);color:var(--on-gold);font-weight:700;font-size:17px;padding:12px}
+#status{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
+.done{background:var(--card);border-radius:18px;padding:22px;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مراجعة محتوى شبّة</h1>
+  <p class="muted">علّمي بس على اللي ما يعجبك. الباقي ينحسب «تمام» لما تضغطين الزر تحت.</p>
+  <div class="bar"><i id="bar"></i></div>
+  <p class="muted" id="count"></p>
+  <div class="tabs"><button type="button" id="t-new">الجديد</button><button type="button" id="t-old">الموجود (اختياري)</button></div>
+  <div class="chips" id="chips"></div>
+  <main id="main"></main>
+  <p id="status" role="status"></p>
+</div>
+<div class="foot"><div><button type="button" id="prev">السابق</button><button type="button" class="next" id="next">تمام، اللي بعدها</button></div></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+(function () {
+  'use strict';
+  const SECTIONS = JSON.parse(document.getElementById('data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props, ...kids) => { const n = document.createElement(tag); Object.assign(n, props || {}); kids.flat().forEach((k) => k != null && n.append(k)); return n; };
+  const LS = 'shabbah-review';
+  const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } };
+  let saved = load();               /* {مفتاح القسم: {d:{id:{v,n}}, at}} */
+  let drafts = {};                  /* علامات الصفحة الحالية قبل الحفظ */
+  let tab = 'new', sec = null, page = 0, db = null, cloud = 'wait';
+  const PER = { cards: 8, words: 40 };
+  const inTab = () => SECTIONS.filter((s) => s.tab === tab);
+  const done = (s) => { const d = (saved[s.key] || {}).d || {}; return s.items.filter((i) => d[i.id]).length; };
+  const pages = (s) => Math.ceil(s.items.length / PER[s.kind]);
+  const slice = (s, p) => s.items.slice(p * PER[s.kind], (p + 1) * PER[s.kind]);
+  const firstOpen = (s) => { const d = (saved[s.key] || {}).d || {}; const i = s.items.findIndex((x) => !d[x.id]); return i < 0 ? 0 : Math.floor(i / PER[s.kind]); };
+  const markOf = (s, item) => drafts[item.id] || ((saved[s.key] || {}).d || {})[item.id] || { v: 'ok', n: '' };
+  const listNote = (s) => 'note:' + s.key + ':' + page;
+
+  function status() {
+    $('status').textContent = cloud === 'ok' ? 'قراراتك محفوظة.' : cloud === 'wait' ? 'جاري الاتصال…' : 'الحفظ على هذا الجهاز فقط. لا تمسحين بيانات المتصفح.';
+  }
+
+  function header() {
+    const news = SECTIONS.filter((s) => s.tab === 'new');
+    const total = news.reduce((a, s) => a + s.items.length, 0), got = news.reduce((a, s) => a + done(s), 0);
+    $('bar').style.width = (total ? (100 * got) / total : 0) + '%';
+    let no = 0, ed = 0;
+    Object.values(saved).forEach((x) => Object.entries(x.d || {}).forEach(([k, m]) => { if (m.v === 'no') no++; else if (m.v === 'edit' || (k.startsWith('note:') && m.n)) ed++; }));
+    $('count').textContent = `راجعتي ${got} من ${total} من الجديد · حذف ${no} · تعديل ${ed}`;
+    $('t-new').setAttribute('aria-pressed', String(tab === 'new'));
+    $('t-old').setAttribute('aria-pressed', String(tab === 'old'));
+    $('chips').replaceChildren(...inTab().map((s) => {
+      const left = s.items.length - done(s);
+      const b = el('button', { type: 'button' }, s.name, el('small', null, left ? String(left) : 'خلص ✓'));
+      b.setAttribute('aria-pressed', String(sec === s));
+      b.onclick = () => open(s);
+      return b;
+    }));
+    const on = $('chips').querySelector('[aria-pressed="true"]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+
+  function card(s, item) {
+    const m = markOf(s, item);
+    const box = el('div', { className: 'card' });
+    const note = el('textarea', { placeholder: 'وش التعديل؟', value: m.n || '' });
+    note.setAttribute('aria-label', 'وش التعديل');
+    const x = el('button', { type: 'button', className: 'x' }, '✗ احذفيه'), e = el('button', { type: 'button', className: 'e' }, '✎ عدّليه');
+    const paint = (v) => { box.className = 'card' + (v === 'ok' ? '' : ' ' + v); x.setAttribute('aria-pressed', String(v === 'no')); e.setAttribute('aria-pressed', String(v === 'edit')); note.hidden = v !== 'edit'; };
+    const set = (v) => { drafts[item.id] = { v, n: v === 'edit' ? note.value : '' }; paint(v); keepDraft(); };
+    x.onclick = () => set(markOf(s, item).v === 'no' ? 'ok' : 'no');
+    e.onclick = () => { set(markOf(s, item).v === 'edit' ? 'ok' : 'edit'); if (!note.hidden) note.focus(); };
+    note.oninput = () => { drafts[item.id] = { v: 'edit', n: note.value }; keepDraft(); };
+    box.append(el('div', { className: 'body' },
+      (item.tags || []).map((t) => el('span', { className: 'tag' + (t === 'تأكدي' ? ' check' : '') }, t)),
+      el('p', { className: 'main' }, item.t),
+      item.a ? el('p', { className: 'ans' }, '✓ ' + item.a) : null,
+      item.w ? el('p', { className: 'wrong' }, (item.wl || 'خيارات غلط: ') + item.w.join('، ')) : null,
+      item.x ? el('p', { className: 'wrong' }, item.x) : null), el('div', { className: 'acts' }, x, e), note);
+    paint(m.v);
+    return box;
+  }
+
+  function words(s, items) {
+    const wrap = el('div', { className: 'words' }, items.map((item) => {
+      const b = el('button', { type: 'button' }, item.t);
+      b.setAttribute('aria-pressed', String(markOf(s, item).v === 'no'));
+      b.onclick = () => { const v = markOf(s, item).v === 'no' ? 'ok' : 'no'; drafts[item.id] = { v, n: '' }; b.setAttribute('aria-pressed', String(v === 'no')); keepDraft(); };
+      return b;
+    }));
+    const id = listNote(s), m = drafts[id] || ((saved[s.key] || {}).d || {})[id] || {};
+    const note = el('textarea', { placeholder: 'تبين تضيفين أو تعدّلين شي في هذي القائمة؟ اكتبي هنا', value: m.n || '' });
+    note.setAttribute('aria-label', 'إضافة أو تعديل على القائمة');
+    note.oninput = () => { drafts[id] = { v: 'note', n: note.value }; keepDraft(); };
+    return [el('p', { className: 'muted' }, 'اضغطي على الكلمة اللي تبين تحذفينها.'), wrap, note];
+  }
+
+  function render() {
+    header();
+    if (!sec) { $('main').replaceChildren(el('div', { className: 'done' }, el('h2', null, tab === 'new' ? 'خلصتي كل الجديد، يعطيك العافية!' : 'اختاري قسم من فوق'), el('p', { className: 'muted' }, tab === 'new' ? 'قولي لي في المحادثة «خلصت».' : 'مراجعة الموجود اختيارية.'))); $('next').hidden = $('prev').hidden = true; return; }
+    const items = slice(sec, page);
+    $('next').hidden = $('prev').hidden = false;
+    $('prev').disabled = page === 0;
+    $('next').textContent = page + 1 < pages(sec) ? 'تمام، اللي بعدها' : 'تمام، خلّصت القسم';
+    $('main').replaceChildren(el('h2', null, sec.name), el('p', { className: 'muted' }, `صفحة ${page + 1} من ${pages(sec)}`), ...(sec.kind === 'words' ? words(sec, items) : items.map((i) => card(sec, i))));
+  }
+
+  function open(s, p) { if (sec && Object.keys(drafts).length) commit(false); sec = s; drafts = {}; page = p == null ? firstOpen(s) : p; keepDraft(); render(); scrollTo(0, 0); }
+
+  const state = () => ({ tab, key: sec && sec.key, page, drafts });
+  function keepDraft() { try { localStorage.setItem(LS + ':at', JSON.stringify(state())); } catch (e) {} }
+
+  const queue = {};
+  function persist(key) {
+    try { localStorage.setItem(LS, JSON.stringify(saved)); } catch (e) {}
+    if (!db) return;
+    queue[key] = (queue[key] || Promise.resolve()).then(() => db.doc('reviews/' + key).set(saved[key])).then(() => { cloud = 'ok'; status(); }, () => { cloud = 'fail'; status(); });
+  }
+
+  /* مع «التالي»: اللي على الشاشة كله ينحسب، وغير المعلّم = تمام.
+     مع «السابق» أو تغيير القسم: نحفظ اللي لمسته بس */
+  function commit(all) {
+    const d = Object.assign({}, (saved[sec.key] || {}).d);
+    slice(sec, page).forEach((item) => { if (!all && !drafts[item.id]) return; const m = markOf(sec, item); d[item.id] = m.v === 'ok' ? { v: 'ok' } : { v: m.v, n: m.n || '', t: item.t }; });
+    const id = listNote(sec); if (drafts[id]) d[id] = drafts[id];
+    saved[sec.key] = { d, at: Date.now() };
+    drafts = {};
+    persist(sec.key);
+  }
+
+  $('next').onclick = () => {
+    commit(true);
+    if (page + 1 < pages(sec)) return open(sec, page + 1);
+    const next = inTab().find((s) => done(s) < s.items.length) || null;
+    if (next) return open(next);
+    sec = null; keepDraft(); render(); scrollTo(0, 0);
+  };
+  $('prev').onclick = () => { if (page > 0) open(sec, page - 1); };
+  $('t-new').onclick = () => { tab = 'new'; const s = inTab().find((x) => done(x) < x.items.length); s ? open(s) : (sec = null, render()); };
+  $('t-old').onclick = () => { tab = 'old'; open(inTab()[0]); };
+
+  function start(prev) {
+    let at = prev && prev.key !== undefined ? prev : null;
+    if (!at) { try { at = JSON.parse(localStorage.getItem(LS + ':at')); } catch (e) {} }
+    tab = at && at.tab === 'old' ? 'old' : 'new';
+    const s = (at && SECTIONS.find((x) => x.key === at.key)) || inTab().find((x) => done(x) < x.items.length) || null;
+    sec = s; page = s && at && at.key === s.key ? Math.min(at.page || 0, pages(s) - 1) : s ? firstOpen(s) : 0;
+    drafts = (s && at && at.key === s.key && at.drafts) || {};
+    render(); status();
+  }
+  window.claude?.hot?.snapshot(state);
+  if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+
+  /* نجيب المحفوظ من السحابة (الأحدث يكسب) */
+  (async () => {
+    try {
+      db = window.claude && window.claude.use ? await window.claude.use('db') : null;
+      if (!db) { cloud = 'fail'; status(); return; }
+      const snap = await db.collection('reviews').get();
+      const seen = new Set();
+      snap.docs.forEach((doc) => { const v = doc.data(); seen.add(doc.id); if (!saved[doc.id] || (v.at || 0) > (saved[doc.id].at || 0)) saved[doc.id] = JSON.parse(JSON.stringify(v)); else if ((saved[doc.id].at || 0) > (v.at || 0)) persist(doc.id); });
+      Object.keys(saved).forEach((k) => { if (!seen.has(k)) persist(k); });
+      cloud = 'ok'; status();
+      if (!Object.keys(drafts).length) { if (sec) page = firstOpen(sec); render(); } else header();
+    } catch (e) { cloud = 'fail'; status(); }
+  })();
+})();
+</script>
+</body>
+</html>
