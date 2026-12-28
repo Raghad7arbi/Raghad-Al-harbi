@@ -12,7 +12,7 @@ html.app .ah { height: 100vh; height: 100dvh; display: flex; flex-direction: col
 html.app .ah-head { position: relative; flex: none; height: clamp(150px, 23vh, 196px); overflow: hidden; }
 html.app .ah-scene { position: absolute; top: auto; right: 0; bottom: 0; left: 0; height: 100%; }
 html.app .ah-scene .scene { width: 100%; height: 100%; max-width: none; margin: 0; }
-html.app .ah-title { position: absolute; top: 0; inset-inline: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+html.app .ah-title { position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 html.app .ah-title h1 { margin: 0; font-size: 56px; line-height: 1.25; padding: 0 16px; background: linear-gradient(#FFE38F 20%, #FFB02E 48%, #FF6A2B 70%, #E2343B); -webkit-background-clip: text; background-clip: text; color: transparent; }
 html.app .ah-title span { font-family: var(--font-display); font-size: 16px; margin-top: -8px; }
 html.app .ah-gear { position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--surface); box-shadow: 0 4px 0 rgba(0, 0, 0, .28); }
@@ -35,7 +35,7 @@ html.app .tabbar { position: fixed; top: auto; right: 0; bottom: 0; left: 0; z-i
 html.app .tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: 12px; }
 html.app .tabbar a span { display: grid; place-items: center; width: 62px; height: 40px; border-radius: 999px; }
 html.app .tabbar a.on { color: var(--accent); }
-html.app .tabbar a.on span { background: color-mix(in srgb, var(--gold) 26%, transparent); }
+html.app .tabbar a.on span { background: rgba(255, 200, 61, .26); background: color-mix(in srgb, var(--gold) 26%, transparent); }
 html.app .game.tabroot { padding-bottom: 76px; }
 html.app .game.tabroot > .topbar, html.app .game.tabroot > .topbar-band { display: none; }
 html.app .toast { bottom: 92px; }
