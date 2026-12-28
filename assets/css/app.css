@@ -10,7 +10,7 @@ html.app .sk.bob { animation: bob 2.8s ease-in-out infinite; }
 /* الرئيسية */
 html.app .ah { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding-bottom: 76px; }
 html.app .ah-head { position: relative; flex: none; height: clamp(150px, 23vh, 196px); overflow: hidden; }
-html.app .ah-scene { position: absolute; inset: auto 0 0 0; height: 100%; }
+html.app .ah-scene { position: absolute; top: auto; right: 0; bottom: 0; left: 0; height: 100%; }
 html.app .ah-scene .scene { width: 100%; height: 100%; max-width: none; margin: 0; }
 html.app .ah-title { position: absolute; top: 0; inset-inline: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
 html.app .ah-title h1 { margin: 0; font-size: 56px; line-height: 1.25; padding: 0 16px; background: linear-gradient(#FFE38F 20%, #FFB02E 48%, #FF6A2B 70%, #E2343B); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -31,7 +31,7 @@ html.app .ah-tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(-
 html.app .ah-tile b { font-family: var(--font-display); font-weight: 400; font-size: clamp(14px, 4.3vw, 18px); line-height: 1.3; white-space: nowrap; }
 
 /* الشريط السفلي */
-html.app .tabbar { position: fixed; inset: auto 0 0 0; z-index: 20; height: 76px; display: flex; background: var(--surface); box-shadow: 0 -6px 18px rgba(0, 0, 0, .2); }
+html.app .tabbar { position: fixed; top: auto; right: 0; bottom: 0; left: 0; z-index: 20; height: 76px; display: flex; background: var(--surface); box-shadow: 0 -6px 18px rgba(0, 0, 0, .2); }
 html.app .tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--muted); font-size: 12px; }
 html.app .tabbar a span { display: grid; place-items: center; width: 62px; height: 40px; border-radius: 999px; }
 html.app .tabbar a.on { color: var(--accent); }

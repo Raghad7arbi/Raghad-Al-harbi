@@ -3,6 +3,14 @@
   'use strict';
   const SH = (window.SH = { games: [] });
 
+  /* متصفحات وWebView القديمة (قبل 2020) ما فيها replaceChildren، وبدونها تطلع الشاشة فاضية */
+  if (!Element.prototype.replaceChildren) {
+    Element.prototype.replaceChildren = function (...nodes) {
+      while (this.firstChild) this.removeChild(this.firstChild);
+      this.append(...nodes);
+    };
+  }
+
   /* ---------- أدوات عامة ---------- */
   const rnd = (n) => Math.floor(Math.random() * n);
   const pick = (a) => a[rnd(a.length)];
