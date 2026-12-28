@@ -128,3 +128,6 @@ html.tvmode .stage > .view { max-width: 620px; margin-left: auto; margin-right: 
 .tv-row b { flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv-row .n, .tv-row .s { font-family: var(--font-display); }
 @media (max-aspect-ratio: 1/1) { .tv-body { flex-direction: column; } .tv-lobby { grid-template-columns: 1fr; } .tv-aside { width: 100%; align-self: auto; } .tv-opts { grid-template-columns: 1fr; } }
+
+/* ---------- رسمات بدال الإيموجي (emoji.js) ---------- */
+img.ic { display: inline-block; width: 1.45em; height: 1.45em; margin: 0 .1em; vertical-align: -.4em; flex: none; -webkit-user-drag: none; }

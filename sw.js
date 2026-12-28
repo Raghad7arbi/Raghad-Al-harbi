@@ -1,9 +1,11 @@
 /* شبّة — عامل الخدمة: يخزّن الملفات عشان الموقع يشتغل بدون نت */
-const CACHE = 'shabbah-v22';
+const CACHE = 'shabbah-v23';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/css/style.css',
-  'assets/js/sounds.js', 'assets/js/experience.js', 'assets/js/season.js', 'assets/css/season.css', 'assets/icons/season/fanoos.svg', 'assets/icons/season/eidiya.svg', 'assets/js/online/tv.js', 'assets/vendor/qrcode.js', 'assets/css/experience.css',
+  'assets/js/sounds.js', 'assets/js/experience.js', 'assets/js/emoji.js',
+  'assets/icons/ui/again.svg', 'assets/icons/ui/bag.svg', 'assets/icons/ui/ball.svg', 'assets/icons/ui/basket.svg', 'assets/icons/ui/box.svg', 'assets/icons/ui/bronze.svg', 'assets/icons/ui/chat.svg', 'assets/icons/ui/city.svg', 'assets/icons/ui/clapper.svg', 'assets/icons/ui/cool.svg', 'assets/icons/ui/crown.svg', 'assets/icons/ui/cut.svg', 'assets/icons/ui/dish.svg', 'assets/icons/ui/double.svg', 'assets/icons/ui/easy.svg', 'assets/icons/ui/finger.svg', 'assets/icons/ui/fire.svg', 'assets/icons/ui/fort.svg', 'assets/icons/ui/globe.svg', 'assets/icons/ui/gold.svg', 'assets/icons/ui/heart.svg', 'assets/icons/ui/home.svg', 'assets/icons/ui/kabsa.svg', 'assets/icons/ui/lol.svg', 'assets/icons/ui/map.svg', 'assets/icons/ui/mosque.svg', 'assets/icons/ui/mute.svg', 'assets/icons/ui/party.svg', 'assets/icons/ui/person.svg', 'assets/icons/ui/phone.svg', 'assets/icons/ui/pin.svg', 'assets/icons/ui/plant.svg', 'assets/icons/ui/rocket.svg', 'assets/icons/ui/share.svg', 'assets/icons/ui/silver.svg', 'assets/icons/ui/sound.svg', 'assets/icons/ui/star.svg', 'assets/icons/ui/tape.svg', 'assets/icons/ui/tv.svg', 'assets/icons/ui/watch.svg',
+  'assets/js/season.js', 'assets/css/season.css', 'assets/icons/season/fanoos.svg', 'assets/icons/season/eidiya.svg', 'assets/js/online/tv.js', 'assets/vendor/qrcode.js', 'assets/css/experience.css',
   'assets/icons/faces/shmagh.svg', 'assets/icons/faces/ghutra.svg', 'assets/icons/faces/sheila.svg', 'assets/icons/faces/dafair.svg', 'assets/icons/faces/jadd.svg', 'assets/icons/faces/jadda.svg', 'assets/icons/faces/kid.svg', 'assets/icons/faces/saqr.svg', 'assets/icons/faces/jamal.svg', 'assets/icons/faces/finjan.svg',
   'assets/js/core.js', 'assets/js/share.js', 'assets/js/app.js', 'assets/css/app.css', 'assets/js/engines.js',
   'assets/js/data/trivia.js', 'assets/js/data/quiz.js', 'assets/js/data/words.js', 'assets/js/data/social.js',
