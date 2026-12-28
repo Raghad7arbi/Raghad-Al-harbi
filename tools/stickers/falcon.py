@@ -52,4 +52,4 @@ s.append(p('M54 172C82 180 140 180 186 170L188 186L58 186C57 182 55 177 54 172Z'
 for x in range(66, 182, 18):
     s.append(flat(f'M{x} 180l6 -4.5l6 4.5l-6 4.5z', '#FFC53D' if (x//18) % 2 else '#FFF6E6'))
 s.append(line('M55 172C82 180 140 180 186 170', '#FFC53D', 3))
-open('assets/icons/shabbah/sticker/duel.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 200 200">{"".join(s)}</svg>')
+open('assets/icons/shabbah/duel.svg', 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 200 200">{"".join(s)}</svg>')

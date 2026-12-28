@@ -1,5 +1,4 @@
-O='#2A170B'; W='#FFF6E6'; S='assets/icons/shabbah/sticker'
-import os; os.makedirs(S, exist_ok=True)
+O='#2A170B'; W='#FFF6E6'; S='assets/icons/shabbah'
 def p(d, fill, w=3, stroke=O, x=''): return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round" {x}/>'
 def f(d, fill, x=''): return f'<path d="{d}" fill="{fill}" {x}/>'
 def l(d, c, w, x=''): return f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" {x}/>'
