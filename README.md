@@ -238,6 +238,25 @@ git push origin <فرع-التطوير>:gh-pages
 
 بعد أول زيارة يشتغل الموقع بدون نت، وتقدر تثبّته على الجوال من «إضافة إلى الشاشة الرئيسية».
 
+## تطبيق أندرويد
+
+مجلد `android/` فيه تطبيق «شبّة» لأندرويد 7 وأحدث. التطبيق يعرض الموقع المنشور داخله، فأي تحديث للموقع يوصل للمستخدمين بدون تحديث التطبيق، ويشتغل بدون نت بعد أول فتحة. ويضيف: مشاركة البطاقات والدعوات لتطبيقات الجوال، رفع الصور للحفلات، زر الرجوع، وبقاء الشاشة شغّالة أثناء اللعب.
+
+**البناء** (يحتاج JDK 17 أو أحدث، وAndroid SDK فيه `platforms;android-35`، وGradle 8.13 أو أحدث):
+
+```bash
+cd android
+gradle assembleRelease bundleRelease
+# app/build/outputs/apk/release/app-release.apk   للتثبيت المباشر
+# app/build/outputs/bundle/release/app-release.aab لرفعه على Google Play
+```
+
+**التوقيع:** اكتبوا ملف `android/keystore.properties` (ما ينرفع للمستودع) وفيه `storeFile` و`storePassword` و`keyAlias` و`keyPassword`. **احتفظوا بمفتاح التوقيع وكلمة سره**: أي تحديث للتطبيق لازم يتوقّع بنفس المفتاح.
+
+**قبل كل إصدار جديد** ارفعوا `versionCode` و`versionName` في `android/app/build.gradle`.
+
+**لما يصير عندنا دومين:** غيّروا `HOME` في `MainActivity.java`، والعنوان في `AndroidManifest.xml` و`offline.html`، وحطّوا ملف `assetlinks.json` على الدومين عشان روابط الدعوة تفتح في التطبيق تلقائياً.
+
 ## بنية الملفات
 
 ```
@@ -250,6 +269,7 @@ assets/js/engines.js       محرّكات مشتركة (فريق ضد الوقت
 assets/js/data/*.js        المحتوى: الأسئلة والكلمات والأمثال (الملفات اللي آخرها ‎-2 هي الحزمة الثانية، و office.js للدوام والمجالات)
 assets/js/games/*.js       الألعاب، و tour.js لبطولة السهرة، و mine.js لصفحة أسئلة العائلة
 assets/js/online/*.js      اللعب أونلاين: الإعدادات (config)، طبقة الاتصال (net)، الغرف (online)، الألعاب (play-*)، والحفلات (hafla)
+android/                   تطبيق أندرويد (قسم «تطبيق أندرويد» فوق)
 assets/vendor/             مكتبة Firebase (رخصة Apache-2.0)، تتحمّل فقط عند دخول اللعب أونلاين
 firebase-rules.json        قواعد حماية قاعدة البيانات
 assets/fonts/              خطوط Lalezar و Readex Pro (رخصة OFL)
