@@ -202,7 +202,9 @@
   const mine = () => { const d = Store.get('mine', null) || {}; return { trivia: d.trivia || [], whois: d.whois || [], truth: d.truth || [], dare: d.dare || [] }; };
 
   function seg(choices, value, onChange, multi) {
-    const el = h('div.seg', { role: 'group' });
+    const el = h('div.seg' + (multi ? '.multi' : ''), { role: 'group' });
+    /* في التطبيق: بدون إيموجي الجهاز على خيارات المجالات، عشان تبقى الصفحة هادية */
+    const tidy = (label) => (SH.app && multi && typeof label === 'string' ? label.replace(/^[^\u0621-\u064Aa-zA-Z0-9]+/, '') : label);
     const isOn = (v) => (multi ? value.includes(v) : value === v);
     choices.forEach(([v, label]) => {
       el.append(h('button', {
@@ -216,7 +218,7 @@
           [...el.children].forEach((b, i) => b.setAttribute('aria-pressed', String(isOn(choices[i][0]))));
           onChange(value);
         },
-      }, label));
+      }, tidy(label)));
     });
     return el;
   }

@@ -90,3 +90,17 @@ html.app .opt .shine i { position: absolute; top: -20%; bottom: -20%; left: 0; w
 html.app .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.app .sticky-cta { bottom: 0; margin-left: -16px; margin-right: -16px; margin-bottom: -24px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); background: var(--bg2); box-shadow: 0 -10px 16px var(--bg2); }
 html.app .topbar .title { min-width: 0; white-space: nowrap; font-size: clamp(18px, 5.3vw, 24px); }
+
+/* صفحة بداية اللعبة: هادية، ولون واحد قوي بس (زر البدء) */
+html.app .intro-hero { background: none; box-shadow: none; color: var(--text); padding: 6px 12px 0; }
+html.app .intro-hero::after { display: none; }
+html.app .intro-hero > .sk, html.app .intro-hero .e { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .3)); }
+html.app .intro-hero h1 { font-size: 40px; }
+html.app .intro-hero p { color: var(--muted); opacity: 1; font-size: 15.5px; max-width: 20em; }
+html.app .game .topbar-band { height: 6px; opacity: .7; }
+html.app .stage .card .seg button { background: none; box-shadow: inset 0 0 0 1.5px var(--surface2); color: var(--muted); }
+html.app .stage .card .seg button[aria-pressed="true"] { background: var(--surface2); background: color-mix(in srgb, var(--g, #FFC83D) 20%, transparent); box-shadow: inset 0 0 0 2px var(--g, #FFC83D); color: var(--text); }
+html.app .stage .card .seg.multi { display: grid; grid-template-columns: 1fr 1fr; }
+html.app .stage .card .seg.multi button { display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: right; line-height: 1.35; }
+html.app .stage .card .seg.multi button::after { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); opacity: .5; }
+html.app .stage .card .seg.multi button[aria-pressed="true"]::after { content: "✓"; opacity: 1; box-shadow: none; background: var(--g, #FFC83D); color: var(--g-ink, #33230A); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
