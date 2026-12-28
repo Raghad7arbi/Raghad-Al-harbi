@@ -73,30 +73,41 @@
     scroller.scrollTop = scrolled;
   };
 
-  /* ---------- ردّة فعل الجواب: فراقيع صغيرة فوق الجواب، وكلمة قصيرة ---------- */
-  const SPARKS = ['#FFC83D', '#FF8A1F', '#FF5C6C', '#2FD08A', '#17B5B0', '#F0699C', '#FFF6E6'];
-  function burst(box, x, y, delay) {
-    const n = 12;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + Math.random() * 0.4, d = 30 + Math.random() * 30, size = 6 + Math.random() * 7;
-      box.append(h('i' + (i % 3 === 0 ? '.star' : ''), { style: {
-        left: x + 'px', top: y + 'px', width: size + 'px', height: size + 'px', background: SPARKS[(i + Math.floor(delay / 100)) % SPARKS.length],
-        '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d + 'px', animationDelay: delay + 'ms',
+  /* ---------- ردّة فعل الجواب (بدون كلام): علامة ترسم نفسها، حلقة ونقاط، ولمعة على الزر ---------- */
+  const DOTS = ['#FFC83D', '#FF5C9A', '#17D3C4', '#FFFFFF', '#FF8A1F', '#8B7CFF', '#2FD08A'];
+  const MARK = { ok: 'M5 12.5l4.5 4.5L19 7.5', no: 'M7 7l10 10M17 7L7 17' };
+  const mark = (kind) => `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[kind]}" pathLength="1"/></svg>`;
+
+  function burst(at) {
+    at.append(h('i.ring'));
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 - Math.PI / 2, far = i % 2 ? 34 : 46;
+      at.append(h('i.dot', { style: {
+        background: DOTS[i % DOTS.length], width: (i % 2 ? 5 : 8) + 'px', height: (i % 2 ? 5 : 8) + 'px',
+        '--x0': Math.cos(a) * 16 + 'px', '--y0': Math.sin(a) * 16 + 'px', '--x1': Math.cos(a) * far + 'px', '--y1': Math.sin(a) * far + 'px',
       } }));
     }
   }
+
   SH.react = (ok, title) => {
-    /* ننتظر لين تنرسم الأزرار، ونلزق الفراقيع بزر الجواب نفسه عشان تتحرك معه لو تحركت الصفحة */
+    /* ننتظر لين تنرسم الأزرار */
     setTimeout(() => {
       document.querySelectorAll('.react').forEach((n) => n.remove());
-      const target = document.querySelector(ok ? '.opt.right' : '.opt.wrong') || document.querySelector('.opt.right');
-      const box = h('span.react' + (target ? '' : '.loose'), { role: 'status' });
-      (target || document.body).append(box);
-      const w = box.offsetWidth, hh = box.offsetHeight;
-      const x = target ? w * 0.22 : w / 2, y = target ? hh / 2 : hh * 0.4;
-      if (ok) [[0, 0, 0], [w * 0.5, -14, 170], [w * 0.24, 10, 330]].forEach(([dx, dy, t]) => burst(box, x + dx, y + dy, t));
-      box.append(h('b.say' + (ok ? '.won' : '.lost'), { style: { left: x + 'px', top: target ? '4px' : y + 'px' } }, title));
-      setTimeout(() => box.remove(), 1400);
+      const right = document.querySelector('.opt.right'), wrong = document.querySelector('.opt.wrong');
+      const badge = (btn, kind) => { const k = btn && btn.querySelector('.k'); if (k) { k.innerHTML = mark(kind); k.classList.add('marked', kind); } return k; };
+      const kRight = badge(right, 'ok'); document.querySelectorAll('.opt.wrong').forEach((b) => badge(b, 'no'));
+      if (ok && kRight) {
+        right.classList.add('win');
+        const at = h('span.react', { role: 'status', 'aria-label': title }); burst(at); kRight.append(at);
+        right.append(h('span.shine', { 'aria-hidden': 'true' }, h('i')));
+        setTimeout(() => at.remove(), 900);
+      } else if (!right && !wrong) {
+        /* سؤال بدون اختيارات: علامة وحدة في وسط الشاشة */
+        const at = h('span.react.loose' + (ok ? '.ok' : '.no'), { role: 'status', 'aria-label': title, html: mark(ok ? 'ok' : 'no') });
+        if (ok) burst(at);
+        document.body.append(at);
+        setTimeout(() => at.remove(), 900);
+      }
     }, 30);
   };
 })();

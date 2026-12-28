@@ -64,20 +64,27 @@ html.app .hf-act > .sk { flex: none; }
 
 /* ردّة فعل الجواب */
 html.app .opt { position: relative; }
-html.app .react { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 4; pointer-events: none; color: inherit; }
-html.app .react.loose { position: fixed; z-index: 55; overflow: hidden; }
-html.app .react i { position: absolute; border-radius: 50%; opacity: 0; transform: translate(-50%, -50%); animation: spark-pop .85s cubic-bezier(.15, .7, .3, 1) both; }
-html.app .react i.star { border-radius: 0; -webkit-clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); width: 14px !important; height: 14px !important; }
-html.app .react .say { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; padding: 2px 16px; border-radius: 999px; font-family: var(--font-display); font-weight: 400; font-size: 21px; line-height: 1.6; box-shadow: 0 4px 0 rgba(0, 0, 0, .25); animation: say-up 1.4s ease both; }
-html.app .react .say.won { background: var(--gold); color: #33230A; }
-html.app .react .say.lost { background: #FFF6E6; color: #8A1F45; }
-@keyframes spark-pop {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
-  15% { opacity: 1; }
-  70% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 14px)) scale(.4); }
-}
-@keyframes say-up { 0% { opacity: 0; transform: translate(-50%, -60%) scale(.6); } 18% { opacity: 1; transform: translate(-50%, -100%) scale(1.08); } 30%, 80% { opacity: 1; transform: translate(-50%, -100%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -150%) scale(.95); } }
+html.app .opt .k.marked { position: relative; background: #fff; border-radius: 50%; animation: badge-pop .45s cubic-bezier(.3, 1.8, .5, 1) both; }
+html.app .opt .k.marked.ok { color: #0C8058; }
+html.app .opt .k.marked.no { color: #C7323F; }
+html.app .mark { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+html.app .mark path { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw .35s .12s ease-out both; }
+html.app .react { position: absolute; top: 50%; left: 50%; width: 0; height: 0; pointer-events: none; }
+html.app .react i { position: absolute; top: 0; left: 0; border-radius: 50%; transform: translate(-50%, -50%); opacity: 0; }
+html.app .react i.ring { width: 34px; height: 34px; border: 3px solid #fff; animation: ring .55s ease-out both; }
+html.app .react i.dot { animation: dot .65s .08s cubic-bezier(.15, .7, .3, 1) both; }
+html.app .react.loose { position: fixed; z-index: 55; top: 42%; }
+html.app .react.loose .mark { position: absolute; width: 56px; height: 56px; top: -28px; left: -28px; padding: 12px; border-radius: 50%; box-sizing: content-box; margin: -12px; background: #2FD08A; color: #06281A; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); animation: badge-pop .45s cubic-bezier(.3, 1.8, .5, 1) both; }
+html.app .react.loose.no .mark { background: #FF5C6C; color: #3A0610; }
+html.app .opt.win { animation: win-pop .5s cubic-bezier(.3, 1.7, .5, 1); }
+html.app .opt .shine { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+html.app .opt .shine i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent); transform: translateX(-120%) skewX(-18deg); animation: shine .7s .1s ease-out both; }
+@keyframes badge-pop { from { transform: scale(.3); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes ring { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.6); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); } }
+@keyframes dot { 0% { opacity: 0; transform: translate(calc(-50% + var(--x0)), calc(-50% + var(--y0))) scale(1); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x1)), calc(-50% + var(--y1))) scale(.2); } }
+@keyframes win-pop { 0% { transform: scale(.96); } 55% { transform: scale(1.035); } 100% { transform: scale(1); } }
+@keyframes shine { to { transform: translateX(420%) skewX(-18deg); } }
 
 /* ما فيه ألوان تتداخل: الشريط العلوي والزر الثابت تحت لهم خلفية كاملة */
 html.app .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
