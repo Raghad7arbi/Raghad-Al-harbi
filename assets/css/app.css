@@ -44,7 +44,7 @@ html.app .toast { bottom: 92px; }
 html.app .topbar-band { height: 14px; background: var(--sadu) repeat-x center / auto 100%; }
 html.app .topbar .title { gap: 6px; }
 html.app .intro-hero { padding-block: 14px 22px; }
-html.app .intro-hero .e, html.app .intro-hero > .sk { animation: bob 2.6s ease-in-out infinite; margin-inline: auto; }
+html.app .intro-hero .e, html.app .intro-hero > .sk { animation: bob 2.6s ease-in-out infinite; margin-left: auto; margin-right: auto; }
 html.app details.how summary { cursor: pointer; font-family: var(--font-display); font-size: 22px; list-style: none; display: flex; align-items: center; justify-content: space-between; }
 html.app details.how summary::-webkit-details-marker { display: none; }
 html.app details.how summary::after { content: "+"; color: var(--accent); font-size: 28px; line-height: 1; }
@@ -53,7 +53,7 @@ html.app details.how[open] summary { margin-bottom: 12px; }
 html.app .modal { padding: 0; }
 html.app .modal-box { border-radius: 30px 30px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 html.app .pickt > .sk { margin-bottom: 2px; }
-html.app .pass > .sk, html.app .center > .sk, html.app .view > .sk { margin-inline: auto; }
+html.app .pass > .sk, html.app .center > .sk, html.app .view > .sk { margin-left: auto; margin-right: auto; }
 
 /* أونلاين والمناسبات */
 html.app .hf-types, html.app .hf-types.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
