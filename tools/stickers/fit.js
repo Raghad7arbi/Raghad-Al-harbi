@@ -27,5 +27,5 @@ const DIR = 'assets/icons/shabbah';
   await p.setViewportSize({ width: 920, height: 600 });
   await p.setContent('<style>body{margin:0;padding:14px;background:#3B3570;display:grid;grid-template-columns:repeat(6,138px);gap:12px;font:12px sans-serif;color:#fff;text-align:center}img{width:126px;height:126px}div{background:#4a448a;border-radius:16px;padding:6px}</style>' +
     names.map((n) => `<div><img src="data:image/svg+xml;base64,${fs.readFileSync(`${DIR}/${n}.svg`).toString('base64')}"><br>${n}</div>`).join(''));
-  await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/claude-0/s/297385503233/scratchpad/sticker/all.png', fullPage: true }); await b.close(); console.log('ok');
+  await p.waitForTimeout(400); await p.screenshot({ path: '/tmp/claude-0/s/297385503233/scratchpad/saudi/all.png', fullPage: true }); await b.close(); console.log('ok');
 })();

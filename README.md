@@ -244,7 +244,7 @@ git push origin <فرع-التطوير>:gh-pages
 
 **واجهة التطبيق:** داخل التطبيق تظهر واجهة مصمّمة للجوال (رئيسية بالألعاب، شريط سفلي للألعاب والأونلاين والمناسبات، أيقونات شبّة بدل الإيموجي، وردّة فعل عند الجواب). الموقع في المتصفح ما يتغيّر. للتجربة من الكمبيوتر أضيفوا `?app=1` للرابط. الكود في `assets/js/app.js` و`assets/css/app.css`.
 
-**الأيقونات:** في `assets/icons/shabbah/` وترسمها سكربتات `tools/stickers/` (`falcon.py` و`more.py` و`rest.py` ثم `node tools/stickers/fit.js` من جذر المستودع).
+**الأيقونات:** في `assets/icons/shabbah/` وترسمها سكربتات `tools/stickers/` (`falcon.py` و`more.py` و`rest.py` و`saudi.py` (الطابع السعودي) ثم `node tools/stickers/fit.js` من جذر المستودع).
 
 **البناء** (يحتاج JDK 17 أو أحدث، وAndroid SDK فيه `platforms;android-35`، وGradle 8.13 أو أحدث):
 
