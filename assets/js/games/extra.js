@@ -1,4 +1,4 @@
-/* بالملّي (وقّف العدّاد) · ٣ بخمس · على جبهتك · على موجتي؟ */
+/* بالملّي (وقّف العدّاد) · ٣ بخمس · على موجتي؟ */
 (function () {
   'use strict';
   const { h, Sound, buzz, pick, rnd } = SH;
@@ -149,108 +149,6 @@
           { key: 'rounds', label: 'كم سؤال لكل واحد؟', choices: [[3, '3'], [5, '5'], [7, '7']], def: 5 },
         ],
         onStart: (cfg) => three(ctx, cfg),
-      });
-    },
-  });
-
-  /* ---------- على جبهتك ----------
-     الحكم بالإيماءة: الراس لتحت = صح، لفوق = غلط. الأزرار تطلع بس لو الجهاز ما يعطينا الحركة. */
-  const APPLE = /iPad|iPhone|iPod/.test(navigator.userAgent);   /* إشارة الحساس عندهم معكوسة */
-  /* آيفون ما يعطي الحركة إلا بإذن، ولازم نطلبه من ضغطة */
-  const askMotion = () => { const D = window.DeviceMotionEvent; if (D && D.requestPermission) D.requestPermission().catch(() => {}); };
-  function forehead(ctx, cfg) {
-    const teams = cfg.teams;
-    const items = [];
-    SH.CHARADES.filter((c) => cfg.cats.includes(c[0])).forEach((c) => c[2].forEach((w) => items.push([w, c[1]])));
-    const deck = SH.deck('forehead:' + cfg.cats.slice().sort().join(), items);
-    const total = teams.length * cfg.rounds;
-    let i = 0;
-
-    function turn() {
-      const t = teams[i % teams.length];
-      ctx.view(
-        h('div.hud', h('span.pill', `الجولة ${Math.floor(i / teams.length) + 1} من ${cfg.rounds}`)),
-        SH.scorebar(teams, i % teams.length),
-        h('div.turn', { style: { '--c': t.color } }, h('p.eyebrow', 'الدور على'), h('div.who', t.name)),
-        h('div.note', h('b', 'واحد منكم يحط الجوال على جبهته '), 'والشاشة لربعه. يوصفون له وهو يخمّن.'),
-        h('div.fh-how', h('span.ok', h('b', '⬇'), 'نزّل راسك: صح'), h('span.no', h('b', '⬆'), 'ارفع راسك: غلط')),
-        h('div.spacer'),
-        h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() { askMotion(); SH.countdown(ctx, ['3', '2', '1', 'يلا!'], () => play(t)); } }, 'جاهزين')
-      );
-    }
-
-    function play(t) {
-      const log = [];
-      let current = null, over = false, ready = false, sensed = false, lock = 0, noSensor = null;
-      const word = h('div.fh-word'), cat = h('div.fh-cat');
-      const tm = SH.timer(ctx, cfg.time, { onEnd: end });
-      const next = () => { current = deck.next(); word.textContent = current[0]; cat.textContent = current[1]; };
-      const mark = (ok) => {
-        const now = performance.now();
-        if (over || now < lock) return; lock = now + 500;
-        log.push([current[0], ok]); Sound.play(ok ? 'good' : 'bad'); buzz(ok ? 80 : [30, 60, 30]);
-        flash.textContent = ok ? '✓ صح' : '✗ غلط';
-        box.classList.remove('ok', 'no'); void box.offsetWidth; box.classList.add(ok ? 'ok' : 'no');
-        next();
-      };
-      /* z = اتجاه الشاشة: قريب من صفر والجوال واقف، سالب لو الشاشة للأرض، موجب لو للسقف */
-      const tilt = (e) => {
-        const z = e.accelerationIncludingGravity && e.accelerationIncludingGravity.z;
-        if (z == null) return;
-        if (!sensed) { sensed = true; box.classList.remove('nosensor'); }
-        const tiltZ = APPLE ? -z : z;
-        if (Math.abs(tiltZ) < 3.5) ready = true;
-        else if (ready && Math.abs(tiltZ) > 6) { ready = false; mark(tiltZ < 0); }   /* لازم يرجع واقف قبل الكلمة الجاية */
-      };
-      const off = () => { clearTimeout(noSensor); window.removeEventListener('devicemotion', tilt); box.remove(); };
-      function end() {
-        if (over) return; over = true; tm.stop(); off();
-        const n = log.filter((x) => x[1]).length; t.score += n;
-        Sound.play('end');
-        ctx.view(
-          h('div.turn', { style: { '--c': t.color } }, h('p.eyebrow', t.name), h('div.who', `${n} صح`)),
-          h('div.fh-log', log.map(([w, ok]) => h('span' + (ok ? '.ok' : ''), (ok ? '✓ ' : '✗ ') + w))),
-          h('div.spacer'),
-          h('button.btn.btn-primary.btn-xl.btn-block', { type: 'button', onclick() { Sound.play('tap'); i++; i < total ? turn() : ctx.results({ rows: teams, award: 'ملوك التخمين 👑' }); } }, i + 1 < total ? 'الفريق الجاي' : 'النتيجة')
-        );
-      }
-      const flash = h('div.fh-flash', { 'aria-live': 'polite' });
-      const box = h('div.fh', { role: 'dialog', 'aria-label': 'على جبهتك' },
-        h('div.fh-top', tm.el, h('button.fh-x', { type: 'button', 'aria-label': 'إنهاء الدور', onclick: end }, '✕')),
-        h('div.fh-mid', cat, word),
-        h('div.fh-foot',
-          h('p.fh-hint', '⬇ صح · غلط ⬆'),
-          h('p.fh-none', 'ما وصلتنا حركة الجوال، استخدموا الأزرار'),
-          h('div.fh-btns', h('button.fh-ok', { type: 'button', onclick() { mark(true); } }, '✓ صح'), h('button.fh-no', { type: 'button', onclick() { mark(false); } }, '✗ غلط'))),
-        flash);
-      document.body.append(box);
-      ctx.onCleanup(off);
-      window.addEventListener('devicemotion', tilt);
-      noSensor = setTimeout(() => { if (!sensed) box.classList.add('nosensor'); }, 1500);
-      next(); tm.start();
-    }
-    turn();
-  }
-
-  SH.add({
-    id: 'forehead', name: 'على جبهتك', emoji: '📱', color: 'sky', isNew: true,
-    tagline: 'الكلمة على جبهتك وما تشوفها. ربعك يوصفون وأنت تخمّن.',
-    players: 'فريقين إلى 4', time: '15 د', moods: ['laugh', 'kids'],
-    how: [
-      'واحد من الفريق يحط الجوال على جبهته، والكلمة قدام ربعه.',
-      'يوصفونها أو يمثّلونها بدون ما يقولونها. خمّنها؟ ينزّل راسه. غلط أو يبي غيرها؟ يرفعه.',
-      'كل كلمة صح بنقطة، والوقت يمشي!',
-    ],
-    start(ctx) {
-      const all = SH.CHARADES.map((c) => c[0]);
-      ctx.intro({
-        setup: 'teams', min: 2, max: 4,
-        options: [
-          { key: 'cats', label: 'وش الكلمات؟', multi: true, choices: SH.CHARADES.map((c) => [c[0], c[1]]), def: all },
-          { key: 'time', label: 'وقت الدور', choices: [[45, '45 ثانية'], [60, '60 ثانية'], [90, '90 ثانية']], def: 60 },
-          { key: 'rounds', label: 'كم جولة؟', choices: [[1, 'جولة'], [2, 'جولتين'], [3, '3']], def: 2 },
-        ],
-        onStart: (cfg) => forehead(ctx, cfg),
       });
     },
   });

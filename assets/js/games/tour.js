@@ -4,10 +4,10 @@
   const { h, Sound, Store } = SH;
 
   /* ترتيب اللعب: تسخين خفيف، ثم تبادل بين الحركة والتفكير، والختام بالفطاحلة */
-  const ORDER = ['exact', 'charades', 'guess', 'taboo', 'proverbs', 'three', 'memory', 'forehead', 'dialects', 'letters', 'wave', 'duel', 'trivia'];
+  const ORDER = ['exact', 'charades', 'guess', 'taboo', 'proverbs', 'three', 'memory', 'dialects', 'letters', 'wave', 'duel', 'trivia'];
   /* إعدادات قصيرة عشان البطولة ما تطول (وتتغيّر من شاشة كل لعبة) */
   const SHORT = {
-    trivia: { rounds: 3 }, charades: { rounds: 2, time: 60 }, taboo: { rounds: 2, time: 60 }, exact: { rounds: 3, target: 10, view: 'show' }, three: { rounds: 3, secs: 5 }, forehead: { rounds: 1, time: 60 }, wave: { rounds: 2 },
+    trivia: { rounds: 3 }, charades: { rounds: 2, time: 60 }, taboo: { rounds: 2, time: 60 }, exact: { rounds: 3, target: 10, view: 'show' }, three: { rounds: 3, secs: 5 }, wave: { rounds: 2 },
     guess: { n: 5 }, proverbs: { n: 5 }, dialects: { n: 5 }, letters: { rounds: 3, time: 90 }, memory: { size: 16 }, duel: { to: 5 },
   };
   const NOTES = {
