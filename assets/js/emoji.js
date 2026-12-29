@@ -1,9 +1,9 @@
-/* شبّة — رسمات شبّة بدال إيموجي الجوال (تجربة، ما انطلقت).
-   للمعاينة: ?app=1&emoji=new . للإطلاق: LIVE = true.
+/* شبّة — رسمات شبّة بدال إيموجي الجوال، في واجهة التطبيق.
+   لإرجاع إيموجي الجوال: LIVE = false.
    ما تلمس الإيموجي اللي هو جزء من اللعب (فكّ الإيموجي، تطابق، مبارزة الصقر). */
 (function () {
   'use strict';
-  const LIVE = false;
+  const LIVE = true;
   if (!SH.app || !(LIVE || new URLSearchParams(location.search).get('emoji') === 'new')) return;
 
   const set = {};
