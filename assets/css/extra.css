@@ -17,19 +17,28 @@
 .sw-late { min-height: 1.6em; margin: 0; font-weight: 800; color: #FF5C6B; }
 
 .fh { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); background: #171A3D; color: #fff; user-select: none; -webkit-user-select: none; }
-.fh.ok { animation: fh-ok .5s; }
-.fh.skip { animation: fh-skip .5s; }
-@keyframes fh-ok { 30% { background: #12996A; } }
-@keyframes fh-skip { 30% { background: #6B6F8E; } }
+.fh-flash { position: absolute; inset: 0; display: grid; place-content: center; font-size: clamp(56px, 18vmin, 140px); font-weight: 800; opacity: 0; visibility: hidden; pointer-events: none; }
+.fh.ok .fh-flash { background: #12996A; animation: fh-flash .6s; }
+.fh.no .fh-flash { background: #C62F3A; animation: fh-flash .6s; }
+@keyframes fh-flash { 0%, 70% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: visible; } }
 .fh-top { display: flex; justify-content: space-between; align-items: center; }
 .fh-x { width: 48px; height: 48px; border-radius: 14px; border: 0; background: rgba(255, 255, 255, .14); color: #fff; font-size: 20px; }
 .fh-mid { display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center; min-height: 0; }
 .fh-cat { opacity: .7; }
 .fh-word { font-size: clamp(48px, 15vmin, 120px); font-weight: 800; line-height: 1.25; }
-.fh-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fh-foot p { margin: 0 0 8px; text-align: center; opacity: .65; }
+.fh-btns, .fh-none { display: none; }
+.fh.nosensor .fh-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fh.nosensor .fh-none { display: block; }
+.fh.nosensor .fh-hint { display: none; }
+.fh-how { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fh-how span { display: grid; justify-items: center; gap: 2px; padding: 14px 8px; border-radius: 18px; color: #fff; font-weight: 800; }
+.fh-how b { font-size: 30px; line-height: 1.1; }
+.fh-how .ok { background: #12996A; }
+.fh-how .no { background: #C62F3A; }
 .fh-btns button { min-height: min(120px, 22vh); border: 0; border-radius: 22px; font: inherit; font-size: 28px; font-weight: 800; color: #fff; }
 .fh-ok { background: #12996A; }
-.fh-skip { background: #4A4E75; }
+.fh-no { background: #C62F3A; }
 .fh-log { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .fh-log span { padding: 6px 12px; border-radius: 99px; background: rgba(128, 128, 160, .2); }
 .fh-log span.ok { background: #12996A; color: #fff; }
